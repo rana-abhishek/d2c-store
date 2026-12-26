@@ -5,3 +5,8 @@
 next-env.d.ts
 node_modules
 shots
+
+# generated design output
+/design/*.html
+/design/*.png
+/design/fonts/

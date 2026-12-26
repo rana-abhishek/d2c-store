@@ -1,6 +1,6 @@
 # Kairi Lane store: design brief
 
-Status: scope agreed 2026-12-26. Visual design is pending approval in Figma; no app code before that.
+Status: scope agreed 2026-12-26. Direction B, "From the tree", chosen 2026-12-26, with "Add to cart" on every product card. The Paperclip agents build it. The owner reviews the full page set in Figma while the build starts, and any feedback becomes a follow-up change. Who decides what, and why each choice was made, is in [decisions](../../decisions.md).
 
 "Agreed" items were decided by the owner. Items marked *(call)* are the builder's defaults and can be changed.
 
@@ -34,7 +34,7 @@ A client-ready demo for founders of direct-to-consumer brands. A founder should 
 ### Admin
 - Private and invite-only. The store has no link to it.
 - Email and password login, created by the founder. Admin accounts are separate from shopper accounts.
-- Owner: everything, plus add and remove admins and reset their passwords. Admin: products, categories and orders only.
+- Owner: everything, plus add and remove admins and reset their passwords. Admin: products, categories, discount codes and orders only.
 - Products: image upload, price, stock, description and sizes; draft, publish, hide and delete.
 - Hide or remove a whole category. Changes show on the live store without a deploy.
 
@@ -43,9 +43,21 @@ A client-ready demo for founders of direct-to-consumer brands. A founder should 
 - India only: rupees, GST-inclusive prices, English *(call)*.
 - Own Supabase project in Mumbai, separate from the clinic's *(call)*.
 - One top banner is the only demo wording. It also asks people not to enter real details or a reused password. Search engines are blocked *(call)*.
-- Admin also has order status, discount codes, a small sales overview and an owner-only "restore original products" button *(call)*.
+- Admin also has order status, discount codes, a small sales overview and an owner-only "Restore original store" button *(call)*.
 - Products in past orders are archived, not erased, so order history stays correct *(call)*.
 - Shoppers can delete their account *(call)*.
+
+## Pages
+Numbered as in the Figma file. The drawings are generated from `design/build.mjs`, `design/screens.mjs` and `design/more.mjs`.
+- Shop (1 to 9): home, shop, product, log in to add, gift box, cart, checkout, payment declined, track order.
+- Admin (10 to 17): log in, overview, orders, products, edit product, categories, discount codes, team.
+- Accounts and checkout (18 to 30): log in, wrong password, create account, account, category, nothing found, empty cart, card payment, payment in progress, order placed, find an order, phone menu, phone filters.
+- Information (31 to 40): our kitchen, ingredients, delivery, returns, storage guide, contact, privacy, terms, page not found, error page.
+- Admin details (41 to 48): one order, add product, add category, turn off a category, add a discount code, reset a password, remove a person, settings.
+
+Not drawn, follow the nearest page: edit address, change shopper password, delete account, netbanking and cash on delivery panels, edit category, edit discount code, and phone versions of the admin pages drawn only for laptop. On phones, the admin order page must also show each item's size and quantity.
+
+New in these drawings *(call)*: orders can be found without logging in by order number plus phone number, rate limited; shoppers can cancel until an order is packed; "Restore original store" also clears test orders and shopper accounts.
 
 ## Security
 - Only server code touches the database. Row level security on, no policies, as in the clinic demo.
