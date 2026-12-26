@@ -47,12 +47,14 @@ export function MobileMenu() {
         onClick={() => setOpen(true)}
         aria-label="Menu"
         aria-haspopup="dialog"
+        aria-controls="site-menu"
         className="grid size-11 place-items-center xl:hidden"
       >
         <Icon name="menu" />
       </button>
       <dialog
         ref={dialogRef}
+        id="site-menu"
         aria-label="Menu"
         onClose={close}
         onClick={(e) => e.target === e.currentTarget && close()}

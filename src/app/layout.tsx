@@ -36,7 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         </a>
         <DemoBanner />
         <SiteHeader />
-        <main id="main" tabIndex={-1} className="min-h-[50dvh]">
+        <main id="main" tabIndex={-1} className="min-h-[50dvh] focus:outline-none">
           {children}
         </main>
         <SiteFooter />
