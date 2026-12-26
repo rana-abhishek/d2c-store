@@ -2,7 +2,7 @@ import { MAX_QUERY_LENGTH } from "@/lib/filters";
 
 export function SearchBox({ id, defaultValue = "", placeholder = "Search pickles, spices, snacks" }: { id: string; defaultValue?: string; placeholder?: string }) {
   return (
-    <form action="/search" method="get" role="search" className="mt-5 flex max-w-xl gap-2">
+    <form action="/search" method="get" role="search" aria-label="Search products" className="mt-5 flex max-w-xl gap-2">
       <label htmlFor={id} className="sr-only">
         Search products
       </label>

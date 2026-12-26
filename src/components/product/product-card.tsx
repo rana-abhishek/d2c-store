@@ -31,7 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
   const href = `/shop/${product.categorySlug}/${product.slug}`;
   return (
     <li className="flex flex-col">
-      <Link href={href} className="block" aria-hidden="true" tabIndex={-1}>
+      <Link href={href} prefetch={false} className="block" aria-hidden="true" tabIndex={-1}>
         <div className="grid aspect-[4/5] place-items-center bg-blush">
           {product.photoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element -- admin photos come from an external blob store, not configured for next/image
@@ -42,11 +42,11 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
       </Link>
       <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-        <h3 className="text-lg leading-snug">
-          <Link href={href} className="hover:underline">
+        <h2 className="text-lg leading-snug">
+          <Link href={href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline">
             {product.name}
           </Link>
-        </h3>
+        </h2>
         <span className="whitespace-nowrap font-medium">{from === null ? "Sold out" : `from ${formatPaise(from)}`}</span>
       </div>
       <p className="mt-1 text-small text-muted">{product.shortLine}</p>
@@ -60,7 +60,8 @@ export function ProductCard({ product }: { product: Product }) {
       ) : (
         <Link
           href={href}
-          aria-label={`Add ${product.name} to cart`}
+          prefetch={false}
+          aria-label={`Add to cart: ${product.name}`}
           className="mt-auto flex min-h-11 items-center justify-center rounded-pill border-[1.5px] border-plum px-3 font-semibold hover:bg-plum hover:text-white"
         >
           Add to cart

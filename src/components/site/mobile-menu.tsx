@@ -92,7 +92,7 @@ export function MobileMenu() {
               </li>
             </ul>
           </nav>
-          <form action="/search" method="get" role="search" className="mx-gutter mt-5 flex border-b-2 border-plum">
+          <form action="/search" method="get" role="search" aria-label="Site search" className="mx-gutter mt-5 flex border-b-2 border-plum">
             <label htmlFor="menu-search" className="sr-only">
               Search products
             </label>
