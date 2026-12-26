@@ -21,7 +21,7 @@ export default function Page() {
           body: (
             <p>
               Track an order shows where it is and when it should arrive.{" "}
-              <Link href="/track" className={textLinkClass}>
+              <Link href="/track" className={`${textLinkClass} inline-flex min-h-11 items-center`}>
                 Track an order
               </Link>
             </p>

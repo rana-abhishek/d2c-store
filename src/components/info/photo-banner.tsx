@@ -17,18 +17,18 @@ export function PhotoBanner({ title, lead, src }: { title: string; lead: string;
 
 export function PhotoCredits({ credits }: { credits: { name: string; author: string; url: string }[] }) {
   return (
-    <p className="mt-16 text-small text-muted">
-      Photos, all CC0:{" "}
-      {credits.map((c, i) => (
-        <span key={c.url}>
-          {i > 0 && ", "}
-          <a href={c.url} className="underline underline-offset-2" rel="noreferrer">
-            {c.name}
-          </a>
-          {c.author !== "None" && ` by ${c.author}`}
-        </span>
-      ))}
-      .
-    </p>
+    <div className="mt-16 text-small text-muted">
+      <p>Photos, all CC0:</p>
+      <ul>
+        {credits.map((c) => (
+          <li key={c.url}>
+            <a href={c.url} className="inline-flex min-h-11 items-center underline underline-offset-2" rel="noreferrer">
+              {c.name}
+            </a>
+            {c.author !== "None" && ` by ${c.author}`}
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }
