@@ -13,9 +13,10 @@ afterAll(async () => {
   await db?.stop();
 });
 
-const rejects = (p: PromiseLike<unknown>, code: string) =>
-  expect(Promise.resolve(p)).rejects.toMatchObject({ code });
-const UNIQUE = "23505", CHECK = "23514", RESTRICT = "23001";
+const rejects = (p: PromiseLike<unknown>, code: string | string[]) =>
+  expect(Promise.resolve(p)).rejects.toSatisfy((e: { code?: string }) => [code].flat().includes(e.code ?? ""));
+// RESTRICT raises restrict_violation or foreign_key_violation depending on the Postgres version.
+const UNIQUE = "23505", CHECK = "23514", RESTRICT = ["23001", "23503"];
 const first = <T>(rows: T[]): T => {
   if (!rows[0]) throw new Error("expected a row");
   return rows[0];
