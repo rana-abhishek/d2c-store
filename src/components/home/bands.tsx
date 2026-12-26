@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { PinCheck } from "@/components/product/pin-check";
+import { formatPaise } from "@/lib/money";
 import { PackArt } from "@/components/product/pack-art";
 import thali from "../../../public/home/thali.jpg";
 
@@ -45,6 +47,21 @@ export function Story() {
           Visit our kitchen
         </Link>
       </div>
+    </section>
+  );
+}
+
+/** Delivery band with the PIN code check. `freeAbovePaise` comes from the store settings. */
+export function DeliveryBand({ freeAbovePaise }: { freeAbovePaise: number }) {
+  return (
+    <section aria-labelledby="home-delivery" className="flex flex-col gap-8 px-gutter py-14 lg:flex-row lg:items-center lg:justify-between lg:gap-[3.75rem] lg:px-gutter-lg lg:py-[6.5rem]">
+      <div>
+        <h2 id="home-delivery" className="text-h2 leading-[1.1] lg:text-h2-lg">
+          When will it arrive?
+        </h2>
+        <p className="mt-3 max-w-[28.75rem]">Check your PIN code for a delivery date. Delivery is free above {formatPaise(freeAbovePaise)}.</p>
+      </div>
+      <PinCheck variant="band" />
     </section>
   );
 }
