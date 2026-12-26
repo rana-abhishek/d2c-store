@@ -1,1 +1,61 @@
 @import "tailwindcss";
+
+/* Kairi Lane design tokens. Values and rules are written up in /DESIGN.md. */
+@theme {
+  --color-plum: #4a1526;
+  --color-saffron: #f6b21b;
+  --color-blush: #f6eef1;
+  --color-rule: #e3d2d8;
+  --color-muted: #7a5563;
+  --color-night: #0d1609;
+
+  --font-display: var(--font-tiro), "Tiro Devanagari Hindi", serif;
+  --font-sans: var(--font-hind), "Hind", system-ui, sans-serif;
+
+  --radius-pill: 999px;
+  --spacing-gutter: 1.25rem;
+  --spacing-gutter-lg: 4rem;
+
+  --text-body: 1.0625rem;
+  --text-small: 0.9375rem;
+  --text-lead: 1.25rem;
+  --text-h3: 1.4375rem;
+  --text-h2: 2.375rem;
+  --text-h2-lg: 3.625rem;
+  --text-h1: 2.875rem;
+  --text-h1-lg: 5.125rem;
+}
+
+@layer base {
+  html {
+    color: var(--color-plum);
+    background: #fff;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: 1.55;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+  dialog::backdrop {
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
