@@ -34,7 +34,7 @@ A client-ready demo for founders of direct-to-consumer brands. A founder should 
 ### Admin
 - Private and invite-only. The store has no link to it.
 - Email and password login, created by the founder. Admin accounts are separate from shopper accounts.
-- Owner: everything, plus add and remove admins and reset their passwords. Admin: products, categories and orders only.
+- Owner: everything, plus add and remove admins and reset their passwords. Admin: products, categories, discount codes and orders only.
 - Products: image upload, price, stock, description and sizes; draft, publish, hide and delete.
 - Hide or remove a whole category. Changes show on the live store without a deploy.
 
@@ -43,7 +43,7 @@ A client-ready demo for founders of direct-to-consumer brands. A founder should 
 - India only: rupees, GST-inclusive prices, English *(call)*.
 - Own Supabase project in Mumbai, separate from the clinic's *(call)*.
 - One top banner is the only demo wording. It also asks people not to enter real details or a reused password. Search engines are blocked *(call)*.
-- Admin also has order status, discount codes, a small sales overview and an owner-only "restore original products" button *(call)*.
+- Admin also has order status, discount codes, a small sales overview and an owner-only "Restore original store" button *(call)*.
 - Products in past orders are archived, not erased, so order history stays correct *(call)*.
 - Shoppers can delete their account *(call)*.
 

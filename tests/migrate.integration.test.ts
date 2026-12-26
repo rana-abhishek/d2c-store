@@ -22,11 +22,11 @@ it("keeps every public table locked: row level security on, no policies, no publ
   await sql`create table default_grants_probe (id int)`;
   const open = await sql`
     select c.relname from pg_class c
-    where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and c.relname <> 'default_grants_probe'
+    where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p') and c.relname <> 'default_grants_probe'
       and (not c.relrowsecurity or exists (select 1 from pg_policy p where p.polrelid = c.oid))`;
   const granted = await sql`
     select c.relname, r.rolname from pg_class c cross join pg_roles r
-    where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and r.rolname in ('anon', 'authenticated')
+    where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm') and r.rolname in ('anon', 'authenticated')
       and has_table_privilege(r.oid, c.oid, 'select, insert, update, delete')`;
   expect(open).toHaveLength(0);
   expect(granted).toHaveLength(0);

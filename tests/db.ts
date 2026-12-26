@@ -34,6 +34,8 @@ export async function freshSchema(url: string): Promise<Sql> {
   for (const role of ["anon", "authenticated"]) {
     await admin.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} nologin; end if; end $$;`);
   }
+  // Supabase opens new tables to these roles by default; copy that so the lockdown migration is really tested.
+  await admin.unsafe("alter default privileges in schema public grant all on tables to anon, authenticated");
   await migrate(admin);
   await admin.end();
   return postgres(url, { prepare: false, max: 6, onnotice: () => {} });
