@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { cache, Suspense } from "react";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PinCheck, PinCheckFallback } from "@/components/product/pin-check";
+import { PinCheck } from "@/components/product/pin-check";
 import { PackArt } from "@/components/product/pack-art";
 import { pickSize } from "@/components/product/pick-size";
 import { SizePicker } from "@/components/product/size-picker";
@@ -91,9 +91,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
               {soldOut ? "This size is sold out. Try another size." : "The cart is not open yet, so nothing can be added for now."}
             </p>
           </div>
-          <Suspense fallback={<PinCheckFallback />}>
-            <PinCheck />
-          </Suspense>
+          <PinCheck />
           <p className="mt-8">{product.description}</p>
           <dl className="mt-8 border-t border-rule">
             {details(product).map(([k, v]) => (

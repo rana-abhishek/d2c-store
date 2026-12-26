@@ -43,16 +43,18 @@ export function PinForm({ initial, variant = "product" }: { initial: PinState; v
   const form = <Form state={state} action={action} pending={pending} id={id} variant={variant} />;
   return (
     <div className={variant === "band" ? "w-full max-w-[28.75rem]" : "mt-6 rounded-lg bg-blush px-5 py-4 text-small"}>
-      {/* One polite live region, always in the DOM, so a screen reader announces the date or the error when it changes. */}
-      <div id={`${id}-msg`} role="status" aria-live="polite" className={variant === "band" ? "mb-3 min-h-6" : undefined}>
-        {ok ? (
-          <p>
-            <b className="font-semibold">
-              Delivery to {state!.pin} by {ok.label}
-            </b>
-          </p>
-        ) : null}
-        {error ? <p className="font-semibold">{error}</p> : null}
+      {/* Two live regions, always in the DOM: the date is polite, an error interrupts. */}
+      <div id={`${id}-msg`} className={variant === "band" ? "mb-3 min-h-6" : undefined}>
+        <div role="status">
+          {ok ? (
+            <p>
+              <b className="font-semibold">
+                Delivery to {state!.pin} by {ok.label}
+              </b>
+            </p>
+          ) : null}
+        </div>
+        <div role="alert">{error ? <p className="font-semibold">{error}</p> : null}</div>
       </div>
       {ok ? (
         <details className="mt-1">

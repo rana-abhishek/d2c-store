@@ -1,7 +1,6 @@
-import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { PinCheck, PinCheckFallback } from "@/components/product/pin-check";
+import { PinCheck } from "@/components/product/pin-check";
 import { formatPaise } from "@/lib/money";
 import { PackArt } from "@/components/product/pack-art";
 import thali from "../../../public/home/thali.jpg";
@@ -62,9 +61,7 @@ export function DeliveryBand({ freeAbovePaise }: { freeAbovePaise: number }) {
         </h2>
         <p className="mt-3 max-w-[28.75rem]">Check your PIN code for a delivery date. Delivery is free above {formatPaise(freeAbovePaise)}.</p>
       </div>
-      <Suspense fallback={<PinCheckFallback variant="band" />}>
-        <PinCheck variant="band" />
-      </Suspense>
+      <PinCheck variant="band" />
     </section>
   );
 }
