@@ -1,6 +1,6 @@
 # Kairi Lane store: design brief
 
-Status: scope agreed 2026-12-26. Direction B, "From the tree", chosen 2026-12-26, with "Add to cart" on every product card. The Paperclip agents build it. The owner reviews the full page set in Figma while the build starts, and any feedback becomes a follow-up change.
+Status: scope agreed 2026-12-26. Direction B, "From the tree", chosen 2026-12-26, with "Add to cart" on every product card. The Paperclip agents build it. The owner reviews the full page set in Figma while the build starts, and any feedback becomes a follow-up change. Who decides what, and why each choice was made, is in [decisions](../../decisions.md).
 
 "Agreed" items were decided by the owner. Items marked *(call)* are the builder's defaults and can be changed.
 
