@@ -1,0 +1,54 @@
+import Link from "next/link";
+import { Icon } from "./icons";
+import { Logo } from "./logo";
+import { MobileMenu } from "./mobile-menu";
+import { mainNav } from "./nav";
+
+/** `dark` is for sitting on top of the dark home hero (white text, transparent background). */
+export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }) {
+  const tone = variant === "dark" ? "text-white" : "text-plum";
+  const iconLink = "flex min-h-11 items-center gap-2 hover:underline underline-offset-4";
+  return (
+    <header className={`flex items-center gap-8 px-gutter py-3 lg:px-gutter-lg lg:py-6 xl:gap-12 ${tone}`}>
+      <Logo />
+      <nav aria-label="Main" className="hidden xl:block">
+        <ul className="flex gap-8">
+          {mainNav.map((l) => (
+            <li key={l.href}>
+              <Link href={l.href} className="inline-block py-2 hover:underline underline-offset-4">
+                {l.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <div className="ml-auto flex items-center gap-5 xl:gap-6">
+        <form action="/search" method="get" role="search" className="hidden items-center gap-2 xl:flex">
+          <label htmlFor="header-search" className="sr-only">
+            Search products
+          </label>
+          <input
+            id="header-search"
+            name="q"
+            type="search"
+            placeholder="Search"
+            className="min-h-11 w-40 border-b border-current bg-transparent px-1 placeholder:text-current placeholder:opacity-75"
+          />
+          <button type="submit" aria-label="Search" className="grid size-11 place-items-center">
+            <Icon name="search" />
+          </button>
+        </form>
+        <Link href="/account" className={iconLink} aria-label="Account">
+          <Icon name="account" />
+          <span className="hidden xl:inline" aria-hidden="true">
+            Account
+          </span>
+        </Link>
+        <Link href="/cart" className={iconLink} aria-label="Cart">
+          <Icon name="cart" />
+        </Link>
+        <MobileMenu />
+      </div>
+    </header>
+  );
+}
