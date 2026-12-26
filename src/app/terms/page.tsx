@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { ProsePage } from "@/components/info/prose-page";
 
-
 export const metadata: Metadata = { title: "Terms", description: "The terms of using this demo store.", robots: { index: false, follow: false } };
 
 export default function Page() {

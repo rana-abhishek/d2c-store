@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 const items = [
   ["Raw mango", "Sour and firm. The base of our first pickle.", "Raw Mango Pickle"],
-  ["Mustard oil", "Sharp and warm. It carries the spice and helps the pickle keep.", "All pickles"],
+  ["Mustard oil", "Sharp and warm. It carries the spice and helps the pickle keep.", "Raw Mango, Stuffed Red Chilli and Garlic pickles"],
   ["Red chilli", "Heat and colour, used whole or ground.", "Stuffed Red Chilli Pickle"],
   ["Fenugreek", "Slightly bitter, to balance salt and oil.", "Raw Mango Pickle"],
   ["Tamarind", "Deep, fruity sourness.", "Tamarind & Date Chutney"],
@@ -37,8 +37,9 @@ export default function Page() {
           ))}
         </ul>
         <p className="mt-10 rounded-lg bg-blush p-5">
-          <strong className="font-semibold">Allergies:</strong> all our pickles contain mustard, and Masala Peanuts
-          contain peanuts. Each product page lists its full ingredients.
+          <strong className="font-semibold">Allergies:</strong> Raw Mango, Stuffed Red Chilli and Garlic pickles contain
+          mustard, and Masala Peanuts contain peanuts. Every product is made in a kitchen that also handles mustard,
+          sesame and peanuts. Each product page lists its full ingredients and allergens.
         </p>
         <PhotoCredits credits={[{ name, author, url }]} />
       </div>

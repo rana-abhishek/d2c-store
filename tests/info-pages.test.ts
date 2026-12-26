@@ -21,3 +21,19 @@ describe("information pages", () => {
     for (const f of ["not-found", "error", "global-error"]) expect(existsSync(`src/app/${f}.tsx`)).toBe(true);
   });
 });
+
+describe("delivery page matches the seed catalogue", () => {
+  it("quotes the seeded fee, free-delivery limit and day range", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { settings } = await import("../src/server/seed/catalog");
+    const src = readFileSync("src/app/delivery/page.tsx", "utf8");
+    const fee = (settings.delivery_fee_paise as number) / 100;
+    const free = (settings.free_delivery_min_paise as number) / 100;
+    const zones = settings.pin_zones as { minDays: number; maxDays: number }[];
+    const min = Math.min(...zones.map((z) => z.minDays));
+    const max = Math.max(...zones.map((z) => z.maxDays));
+    expect(src).toContain(`₹${fee} for each order`);
+    expect(src).toContain(`₹${free} or more`);
+    expect(src).toContain(`${min} to ${max} days`);
+  });
+});

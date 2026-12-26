@@ -1,26 +1,26 @@
 {
- "mango": {
-  "name": "Mango",
-  "author": "Bigul Malayi",
-  "url": "https://wordpress.org/photos/photo/32469bd8ca/",
-  "license": "CC0"
- },
- "cutmango": {
-  "name": "Cut mango",
-  "author": "Bigul Malayi",
-  "url": "https://wordpress.org/photos/photo/86969734ce/",
-  "license": "CC0"
- },
- "lemons": {
-  "name": "Lemons",
-  "author": "Erol Ahmed",
-  "url": "https://stocksnap.io/photo/lemons-fruits-Q5IJJ9JLJ6",
-  "license": "CC0"
- },
- "spices": {
-  "name": "Spices",
-  "author": "None",
-  "url": "https://www.rawpixel.com/image/5927278/photo-image-public-domain-free-colorful",
-  "license": "CC0"
- }
+  "mango": {
+    "name": "Mango",
+    "author": "Bigul Malayi",
+    "url": "https://wordpress.org/photos/photo/32469bd8ca/",
+    "license": "CC0"
+  },
+  "cutmango": {
+    "name": "Cut mango",
+    "author": "Bigul Malayi",
+    "url": "https://wordpress.org/photos/photo/86969734ce/",
+    "license": "CC0"
+  },
+  "lemons": {
+    "name": "Lemons",
+    "author": "Erol Ahmed",
+    "url": "https://stocksnap.io/photo/lemons-fruits-Q5IJJ9JLJ6",
+    "license": "CC0"
+  },
+  "spices": {
+    "name": "Spices",
+    "author": "None",
+    "url": "https://www.rawpixel.com/image/5927278/photo-image-public-domain-free-colorful",
+    "license": "CC0"
+  }
 }
