@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Hind, Tiro_Devanagari_Hindi } from "next/font/google";
 import { DemoBanner } from "@/components/site/demo-banner";
 import { SiteFooter } from "@/components/site/footer";
-import { SiteHeader } from "@/components/site/header";
+import { RouteHeader } from "@/components/site/route-header";
 import "./globals.css";
 
 const tiro = Tiro_Devanagari_Hindi({
@@ -35,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <DemoBanner />
-        <SiteHeader />
+        <RouteHeader />
         <main id="main" tabIndex={-1} className="min-h-[50dvh] focus:outline-none">
           {children}
         </main>
