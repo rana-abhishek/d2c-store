@@ -16,8 +16,8 @@ export default async function Home() {
   return (
     <>
       <Hero />
-      <CategoryTiles categories={categories} />
       <Featured products={featured} />
+      <CategoryTiles categories={categories} />
       <GiftBand />
       <Story />
     </>

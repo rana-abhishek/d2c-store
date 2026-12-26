@@ -42,8 +42,8 @@ export function ProductCard({ product }: { product: Product }) {
         </div>
       </Link>
       <div className="mt-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
-        <h2 className="text-lg leading-snug">
-          <Link href={href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline">
+        <h2 className="flex text-lg leading-snug">
+          <Link href={href} prefetch={false} className="flex min-h-11 min-w-11 items-center hover:underline">
             {product.name}
           </Link>
         </h2>
@@ -61,7 +61,7 @@ export function ProductCard({ product }: { product: Product }) {
         <Link
           href={href}
           prefetch={false}
-          aria-label={`Add to cart: ${product.name}`}
+          aria-label={`Add to cart, ${product.name}`}
           className="mt-auto flex min-h-11 items-center justify-center rounded-pill border-[1.5px] border-plum px-3 font-semibold hover:bg-plum hover:text-white"
         >
           Add to cart

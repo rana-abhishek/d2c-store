@@ -16,7 +16,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
         <ul className="flex gap-8">
           {mainNav.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
+              <Link href={l.href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
                 {l.name}
               </Link>
             </li>
@@ -39,13 +39,13 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
             <Icon name="search" />
           </button>
         </form>
-        <Link href="/account" className={iconLink} aria-label="Account">
+        <Link href="/account" prefetch={false} className={iconLink} aria-label="Account">
           <Icon name="account" />
           <span className="hidden xl:inline" aria-hidden="true">
             Account
           </span>
         </Link>
-        <Link href="/cart" className={iconLink} aria-label="Cart">
+        <Link href="/cart" prefetch={false} className={iconLink} aria-label="Cart">
           <Icon name="cart" />
         </Link>
         <MobileMenu />

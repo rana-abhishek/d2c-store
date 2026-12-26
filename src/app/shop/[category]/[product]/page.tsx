@@ -42,12 +42,12 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const soldOut = !size || size.stock <= 0;
   return (
     <div className="px-gutter py-6 lg:px-gutter-lg lg:py-12">
-      <nav aria-label="Breadcrumb" className="mb-5 text-small">
-        <Link href="/shop" className="underline underline-offset-4">
+      <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-x-2 text-small">
+        <Link href="/shop" className="inline-flex min-h-11 items-center underline underline-offset-4">
           Shop
-        </Link>{" "}
-        /{" "}
-        <Link href={`/shop/${product.categorySlug}`} className="underline underline-offset-4">
+        </Link>
+        <span aria-hidden="true">/</span>
+        <Link href={`/shop/${product.categorySlug}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
           {product.categoryName}
         </Link>
       </nav>

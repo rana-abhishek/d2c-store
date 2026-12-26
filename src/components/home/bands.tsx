@@ -14,13 +14,13 @@ export function GiftBand() {
           A gift box you fill yourself
         </h2>
         <p className="mt-5 max-w-[27.5rem] text-[1.1875rem]">Choose a box of three, four or six. Add the jars they love and a note in your own words.</p>
-        <Link href="/gift-box" className={`${pill} mt-8`}>
+        <Link href="/gift-box" prefetch={false} className={`${pill} mt-8`}>
           Build a gift box
         </Link>
       </div>
-      <div aria-hidden="true" className="flex items-end justify-center gap-1.5 bg-saffron px-4 pb-14 pt-16 lg:px-8">
+      <div aria-hidden="true" className="flex min-h-[19rem] items-end justify-center gap-2 bg-saffron px-4 pb-10 pt-12 lg:min-h-0 lg:gap-1.5 lg:px-8 lg:pb-14 lg:pt-16">
         {["mango:jar:b:#2E6B3A", "chilli:jar:b:#C2301C", "sweet:squat:b:#D9821A"].map((art) => (
-          <PackArt key={art} art={art} className="h-auto w-28 lg:w-[10.375rem]" />
+          <PackArt key={art} art={art} className="h-auto w-[28%] max-w-28 shrink-0 lg:w-[10.375rem] lg:max-w-none" />
         ))}
       </div>
     </section>
@@ -30,9 +30,9 @@ export function GiftBand() {
 /** Story section, links to /our-kitchen. */
 export function Story() {
   return (
-    <section aria-labelledby="home-story" className="grid items-center gap-9 px-gutter py-20 lg:grid-cols-[25rem_1fr] lg:gap-[6.875rem] lg:px-gutter-lg lg:py-32">
-      <div className="relative aspect-[4/3] overflow-hidden lg:aspect-[4/5]">
-        <Image src={thali} alt="A thali with pickle, chutney and flatbread" fill sizes="(min-width: 1024px) 400px, 100vw" className="object-cover" />
+    <section aria-labelledby="home-story" className="grid items-center gap-9 px-gutter py-14 lg:grid-cols-[1fr_1fr] lg:gap-[6.875rem] lg:px-gutter-lg lg:py-24">
+      <div className="relative aspect-[4/3] overflow-hidden">
+        <Image src={thali} alt="A thali with pickle, chutney and flatbread" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       </div>
       <div>
         <h2 id="home-story" className="text-h2 leading-[1.1] lg:text-h2-lg">

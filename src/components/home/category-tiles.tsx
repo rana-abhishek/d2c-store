@@ -3,6 +3,7 @@ import Link from "next/link";
 import chilli from "../../../public/home/chilli.jpg";
 import cutmango from "../../../public/home/cutmango.jpg";
 import spices from "../../../public/home/spices.jpg";
+import { PackArt } from "@/components/product/pack-art";
 import type { Category } from "@/server/catalog";
 
 const PHOTOS: Record<string, StaticImageData> = { pickles: chilli, chutneys: cutmango, spices };
@@ -26,7 +27,12 @@ export function CategoryTiles({ categories }: { categories: Category[] }) {
                   <Image src={photo} alt="" fill sizes="(min-width: 1024px) 33vw, 50vw" className="-z-10 object-cover" />
                   <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(0deg,rgba(30,8,14,.66),rgba(30,8,14,0)_52%)]" />
                 </>
-              ) : null}
+              ) : (
+                <div aria-hidden="true" className="absolute inset-x-0 top-4 flex justify-center gap-2 lg:top-6 lg:gap-4">
+                  <PackArt art="snack:pouch:b:#4A1526" className="h-auto w-[26%] max-w-24 -rotate-3" />
+                  <PackArt art="snack:tin:b:#C2301C" className="h-auto w-[26%] max-w-24 rotate-3" />
+                </div>
+              )}
               <Link
                 href={`/shop/${c.slug}`}
                 className={`absolute inset-0 flex flex-col justify-end p-4 font-display text-[1.875rem] leading-tight lg:p-6 lg:text-[2.5rem] ${photo ? "text-white" : "text-plum"}`}

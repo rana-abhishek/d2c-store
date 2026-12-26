@@ -86,7 +86,7 @@ export function MobileMenu() {
                 </li>
               ))}
               <li>
-                <Link href="/gift-box" onClick={close} className={rowLink}>
+                <Link href="/gift-box" prefetch={false} onClick={close} className={rowLink}>
                   Gift box
                 </Link>
               </li>
@@ -110,7 +110,7 @@ export function MobileMenu() {
           <ul className="py-3 text-lg">
             {extraLinks.map(({ name, href }) => (
               <li key={href}>
-                <Link href={href} onClick={close} className="block px-gutter py-3">
+                <Link href={href} prefetch={false} onClick={close} className="block px-gutter py-3">
                   {name}
                 </Link>
               </li>
