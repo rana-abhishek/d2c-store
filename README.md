@@ -45,6 +45,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 ### Built
 - **Page shell:** demo banner, header with category links, phone menu, footer, skip link, 44px tap targets. Fonts: Tiro Devanagari Hindi and Hind.
 - **Home page:** a placeholder ("Opening soon").
+- **Information pages** (static): our kitchen, ingredients, delivery, returns, storage guide, contact, privacy, terms, plus the not-found and error pages. Photos on our kitchen and ingredients are CC0, credited on the pages and in `public/info/credits.json`.
 - **`robots.txt`** disallows everything, and pages carry `noindex`.
 - **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
 - **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
@@ -62,7 +63,6 @@ Not built yet. Links in the header and footer to these pages do not work yet.
 - Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
 - Account: orders, addresses, cancel until packed, delete account
 - Find an order by order number and phone
-- Information pages: delivery, returns, storage guide, contact, our kitchen, ingredients, privacy, terms
 
 **Admin** (private, invite-only, no link from the store)
 - Login, owner and admin roles
