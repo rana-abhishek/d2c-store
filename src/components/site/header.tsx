@@ -1,8 +1,23 @@
+"use client";
+
 import Link from "next/link";
 import { Icon } from "./icons";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { mainNav } from "./nav";
+import { useLoggedIn } from "./use-logged-in";
+
+function AccountLink({ className }: { className: string }) {
+  const label = useLoggedIn() ? "Account" : "Log in";
+  return (
+    <Link href={label === "Account" ? "/account" : "/login"} prefetch={false} className={className} aria-label={label}>
+      <Icon name="account" />
+      <span className="hidden xl:inline" aria-hidden="true">
+        {label}
+      </span>
+    </Link>
+  );
+}
 
 /** `dark` is for sitting on top of the dark home hero (white text, transparent background). */
 export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }) {
@@ -39,12 +54,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
             <Icon name="search" />
           </button>
         </form>
-        <Link href="/account" prefetch={false} className={iconLink} aria-label="Account">
-          <Icon name="account" />
-          <span className="hidden xl:inline" aria-hidden="true">
-            Account
-          </span>
-        </Link>
+        <AccountLink className={iconLink} />
         <Link href="/cart" prefetch={false} className={iconLink} aria-label="Cart">
           <Icon name="cart" />
         </Link>
