@@ -1,6 +1,6 @@
 # Kairi Lane store: design brief
 
-Status: scope agreed 2026-12-26. Visual design is pending approval in Figma; no app code before that.
+Status: scope agreed 2026-12-26. Direction B, "From the tree", chosen 2026-12-26, with "Add to cart" on every product card. All shop and admin screens are waiting for approval in Figma; no app code before that.
 
 "Agreed" items were decided by the owner. Items marked *(call)* are the builder's defaults and can be changed.
 
