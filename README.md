@@ -56,6 +56,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - `/search?q=`: search results, or a "nothing found" page with links to the categories.
   - Filters: category (not on category pages), spice level 0 to 3, and a price range in whole rupees. They live in the URL (`?category=&spice=&min=&max=`) as a plain GET form, so they work without JavaScript and links can be shared. On phones they open in a sheet. Every value is validated and clamped on the server (`src/lib/filters.ts`).
   - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`.
+- **PIN-code delivery dates:** a delivery note on each product page and a "When will it arrive?" band on the home page. The date counts working days (no Sundays) in India time from the zone in the `pin_zones` setting, and the PIN is remembered in a `kl_pin` cookie for 90 days. Settings readers are in `src/server/settings.ts` (read on every request, bad data falls back to the seed values). Gift box rules are in `src/lib/gift-box.ts` (no page yet).
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
 - **Shopper accounts** (server actions, work without JavaScript):
@@ -70,7 +71,7 @@ Not built yet. Links in the header and footer to pages not listed under Built do
 **Shopper**
 - Gift box builder
 - Login shown in a panel at "Add to cart"
-- Cart, discount codes, free delivery bar, PIN-code delivery dates
+- Cart, discount codes, free delivery bar
 - Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
 - Account: orders and cancel until packed
 - Find an order by order number and phone
@@ -216,6 +217,7 @@ Before handing off a change, run `npx next typegen`, `npx tsc --noEmit`, `npm ru
   - `001_lockdown_defaults.sql`: stops Supabase granting new tables to `anon` and `authenticated`.
   - `002_store_schema.sql`: all store tables, with row level security on and no grants.
   - `003_seed_catalog.sql`: the sample catalogue.
+  - `004_gift_box_note_cart_code.sql`: gift box note and the shopper's saved cart discount code.
 - The sample catalogue lives in `src/server/seed/catalog.ts`. The SQL migration is generated from it, and `applyCatalogSeed` (`src/server/seed/apply.ts`) can write it again and reset seeded rows. Rows that are not part of the seed are left alone.
 - A merge to `main` runs migrations, then deploys.
 - **Previews use the live demo database and do not run migrations.** Merge a migration in its own PR before the PR that needs it, and keep it compatible with the code already live.

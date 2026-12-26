@@ -124,6 +124,11 @@ it("keeps one default address and only touches the owner's addresses", async () 
   expect(await updateAddress(id, theirs.id, addr("X"), sql)).toBe(false);
   expect(await deleteAddress(id, theirs.id, sql)).toBe(false);
   expect(await setDefaultAddress(id, theirs.id, sql)).toBe(false);
+  for (const bad of ["abc", "1; drop table addresses", "", "9".repeat(19)]) {
+    expect(await updateAddress(id, bad, addr("X"), sql)).toBe(false);
+    expect(await setDefaultAddress(id, bad, sql)).toBe(false);
+    expect(await deleteAddress(id, bad, sql)).toBe(false);
+  }
   expect((await listAddresses(other, sql))[0]?.recipient).toBe("C");
 
   // Deleting the default hands it to the remaining one.

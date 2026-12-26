@@ -83,3 +83,14 @@ it("rejects an unknown payment method", async () => {
   await rejects(sql`insert into orders (order_number, email, phone, ship_recipient, ship_line1, ship_city, ship_state, ship_pin, payment_method, subtotal_paise, total_paise)
     values ('KLX1', 'c@example.com', '9', 'C', 'S', 'P', 'M', '411001', 'cash', 1, 1)`, CHECK);
 });
+
+it("saves a gift box note up to 200 characters and a cart discount code in capitals", async () => {
+  const sh = first(await sql`insert into shoppers (email, name, password_hash) values (${"n" + Math.random() + "@example.com"}, 'N', 'x') returning id`);
+  const box = first(await sql`insert into gift_boxes (shopper_id, box_key) values (${sh.id}, 'box-4') returning id`);
+  expect(first(await sql`select note from gift_boxes where id = ${box.id}`).note).toBe("");
+  await sql`update gift_boxes set note = ${"x".repeat(200)} where id = ${box.id}`;
+  await rejects(sql`update gift_boxes set note = ${"x".repeat(201)} where id = ${box.id}`, CHECK);
+  expect(first(await sql`select cart_discount_code as c from shoppers where id = ${sh.id}`).c).toBeNull();
+  await sql`update shoppers set cart_discount_code = 'WELCOME10' where id = ${sh.id}`;
+  await rejects(sql`update shoppers set cart_discount_code = 'welcome10' where id = ${sh.id}`, CHECK);
+});

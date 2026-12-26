@@ -48,6 +48,7 @@ export async function addAddress(shopperId: string, a: AddressInput, sql: Sql = 
 }
 
 export async function updateAddress(shopperId: string, id: string, a: AddressInput, sql: Sql = getSql()): Promise<boolean> {
+  if (!/^\d{1,18}$/.test(id)) return false;
   const rows = await sql`
     update addresses set recipient = ${a.recipient}, phone = ${a.phone}, line1 = ${a.line1}, line2 = ${a.line2},
       city = ${a.city}, state = ${a.state}, pin = ${a.pin}
@@ -56,6 +57,7 @@ export async function updateAddress(shopperId: string, id: string, a: AddressInp
 }
 
 export async function setDefaultAddress(shopperId: string, id: string, sql: Sql = getSql()): Promise<boolean> {
+  if (!/^\d{1,18}$/.test(id)) return false;
   return sql.begin(async (tx) => {
     const found = await tx`select id from addresses where id = ${id} and shopper_id = ${shopperId} for update`;
     if (!found.length) return false;
@@ -66,6 +68,7 @@ export async function setDefaultAddress(shopperId: string, id: string, sql: Sql 
 
 /** Deletes an address. If it was the default, the oldest remaining one takes over. */
 export async function deleteAddress(shopperId: string, id: string, sql: Sql = getSql()): Promise<boolean> {
+  if (!/^\d{1,18}$/.test(id)) return false;
   return sql.begin(async (tx) => {
     const rows = await tx`delete from addresses where id = ${id} and shopper_id = ${shopperId} returning is_default`;
     if (!rows.length) return false;
