@@ -9,7 +9,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 ## Links
 | | |
 |---|---|
-| Live | https://store.abhishekrana.dev (currently the shell and an "Opening soon" home page) |
+| Live | https://store.abhishekrana.dev (shell, home, shop and product pages) |
 | Figma | https://www.figma.com/design/AImj4stFJeBMQpL4HrzJx3 |
 | Repository | https://github.com/rana-abhishek/d2c-store |
 | Decisions and reasons | [docs/decisions.md](docs/decisions.md) |
@@ -44,8 +44,9 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 
 ### Built
 - **Page shell:** demo banner, header with category links, phone menu, footer, skip link, 44px tap targets. Fonts: Tiro Devanagari Hindi and Hind.
-- **Home page:** a placeholder ("Opening soon").
 - **Information pages** (static): our kitchen, ingredients, delivery, returns, storage guide, contact, privacy, terms, plus the not-found and error pages. Photos on our kitchen and ingredients are CC0, credited on the pages and in `public/info/credits.json`.
+- **Home page** (`/`): dark hero with the header over it, category tiles with Hindi names, a featured product row (same product card as the shop), a gift box band linking to `/gift-box` (not built yet, gives a 404 until stage 3) and a story band linking to `/our-kitchen`. Hero photo is a free-licence image with credits in `public/home/credits.json`.
+- **Product page** (`/shop/[category]/[product]`): photo or drawn pack art, short line, spice level in text, size picker (`?size=`, works without JavaScript; each size shows its own price and an out-of-stock size is disabled and labelled), description, ingredients, allergens, shelf life, storage and Product JSON-LD. "Add to cart" is a focusable button that looks disabled, with a note that the cart is not open yet. An unknown or hidden product, or one under the wrong category, gives a 404.
 - **`robots.txt`** disallows everything, and pages carry `noindex`.
 - **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
 - **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
@@ -54,14 +55,13 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - `/shop/[category]`: one category, with its Hindi name. An unknown or hidden category gives a 404.
   - `/search?q=`: search results, or a "nothing found" page with links to the categories.
   - Filters: category (not on category pages), spice level 0 to 3, and a price range in whole rupees. They live in the URL (`?category=&spice=&min=&max=`) as a plain GET form, so they work without JavaScript and links can be shared. On phones they open in a sheet. Every value is validated and clamped on the server (`src/lib/filters.ts`).
-  - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`, which is not built yet and gives a 404.
+  - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`.
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
 ### Planned
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
-- Product pages with sizes, spice level, ingredients and allergens
 - Gift box builder
 - Sign up and login, with login shown in a panel at "Add to cart"
 - Cart, discount codes, free delivery bar, PIN-code delivery dates
@@ -85,9 +85,10 @@ docs/                      decisions.md and the design brief
 scripts/
   migrate.mts              Applies migrations (npm run db:migrate)
   gen-seed-sql.mts         Regenerates 003_seed_catalog.sql from the seed data
-src/app/                   Pages: layout, home, robots, shop, shop/[category], search
+src/app/                   Pages: layout, home, robots, shop, shop/[category], shop/[category]/[product], search
 src/components/site/       Shell: banner, header, mobile menu, footer, logo, nav links
-src/components/product/    Product card, drawn pack art, nothing-found state
+src/components/home/       Home hero, category tiles, featured row, gift and story bands
+src/components/product/    Product card, size picker, JSON-LD, drawn pack art, nothing-found state
 src/components/filters/    Filter form, phone filter sheet, search box
 src/lib/                   money.ts (paise as ₹) and filters.ts (query-parameter parser)
 src/server/

@@ -6,7 +6,8 @@ import { mainNav } from "./nav";
 
 /** `dark` is for sitting on top of the dark home hero (white text, transparent background). */
 export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }) {
-  const tone = variant === "dark" ? "text-white" : "text-plum";
+  // Dark: the bar floats over the hero. Negative margin equals the bar height (44px target + padding) so the hero starts at the top.
+  const tone = variant === "dark" ? "relative z-10 -mb-[68px] text-white lg:-mb-[92px]" : "text-plum";
   const iconLink = "flex min-h-11 min-w-11 items-center justify-center gap-2 hover:underline underline-offset-4";
   return (
     <header className={`flex items-center gap-8 px-gutter py-3 lg:px-gutter-lg lg:py-6 xl:gap-12 ${tone}`}>
@@ -15,7 +16,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
         <ul className="flex gap-8">
           {mainNav.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
+              <Link href={l.href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
                 {l.name}
               </Link>
             </li>
@@ -38,13 +39,13 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
             <Icon name="search" />
           </button>
         </form>
-        <Link href="/account" className={iconLink} aria-label="Account">
+        <Link href="/account" prefetch={false} className={iconLink} aria-label="Account">
           <Icon name="account" />
           <span className="hidden xl:inline" aria-hidden="true">
             Account
           </span>
         </Link>
-        <Link href="/cart" className={iconLink} aria-label="Cart">
+        <Link href="/cart" prefetch={false} className={iconLink} aria-label="Cart">
           <Icon name="cart" />
         </Link>
         <MobileMenu />

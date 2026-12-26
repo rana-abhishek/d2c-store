@@ -32,6 +32,7 @@ export function ProsePage({
             <li key={l.href}>
               <Link
                 href={l.href}
+                prefetch={false}
                 aria-current={l.href === current ? "page" : undefined}
                 className="flex min-h-11 items-center rounded-lg px-3.5 aria-[current=page]:bg-blush aria-[current=page]:font-semibold"
               >

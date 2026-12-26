@@ -1,8 +1,25 @@
-export default function Home() {
+import { connection } from "next/server";
+import { Hero } from "@/components/home/hero";
+import { CategoryTiles } from "@/components/home/category-tiles";
+import { Featured } from "@/components/home/featured";
+import { GiftBand, Story } from "@/components/home/bands";
+import { listCategories, listProducts } from "@/server/catalog";
+
+/** Shown in this order when they exist; otherwise the first products in the catalogue fill the row. */
+const FEATURED = ["raw-mango-pickle", "stuffed-red-chilli-pickle", "sweet-mango-chutney", "ground-turmeric"];
+
+export default async function Home() {
+  await connection(); // read the live catalogue per request, never baked in at build time
+  const [categories, products] = await Promise.all([listCategories(), listProducts()]);
+  const picked = FEATURED.flatMap((slug) => products.filter((p) => p.slug === slug));
+  const featured = [...picked, ...products.filter((p) => !picked.includes(p))].slice(0, 4);
   return (
-    <div className="grid min-h-[60dvh] place-content-center gap-3 px-6 text-center">
-      <h1 className="text-5xl">Kairi Lane</h1>
-      <p className="text-lg">Pickles, chutneys, spices and snacks. Opening soon.</p>
-    </div>
+    <>
+      <Hero />
+      <Featured products={featured} />
+      <CategoryTiles categories={categories} />
+      <GiftBand />
+      <Story />
+    </>
   );
 }
