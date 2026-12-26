@@ -75,7 +75,8 @@ it("filters by category, spice level, price range and search", async () => {
   // 150-170 rupees: only the 200 g peanuts (150) and 180 g banana chips (160) have a size in range.
   expect(await slugs({ minPaise: 15000, maxPaise: 17000 })).toEqual(["masala-peanuts", "banana-chips"]);
   expect(await slugs({ maxPaise: 15000 })).toEqual(["masala-peanuts"]);
-  expect(await slugs({ minPaise: 90000 })).toEqual(["raw-mango-pickle", "stuffed-red-chilli-pickle", "garam-masala", "ground-turmeric"]);
+  // The chilli pickle's only size at or above ₹900 (1 kg) is sold out, so it must not match.
+  expect(await slugs({ minPaise: 90000 })).toEqual(["raw-mango-pickle", "garam-masala", "ground-turmeric"]);
   expect(await slugs({ search: "  CHILLI " })).toContain("stuffed-red-chilli-pickle");
   expect(await slugs({ category: "pickles", spice: 2, search: "mango" })).toEqual(["raw-mango-pickle"]);
 });

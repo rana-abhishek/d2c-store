@@ -23,7 +23,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
         </ul>
       </nav>
       <div className="ml-auto flex items-center gap-5 xl:gap-6">
-        <form action="/search" method="get" role="search" className="hidden items-center gap-2 xl:flex">
+        <form action="/search" method="get" role="search" aria-label="Site search" className="hidden items-center gap-2 xl:flex">
           <label htmlFor="header-search" className="sr-only">
             Search products
           </label>

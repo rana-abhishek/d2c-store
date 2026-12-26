@@ -49,14 +49,19 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 - **`robots.txt`** disallows everything, and pages carry `noindex`.
 - **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
 - **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
+- **Shop pages** (server-rendered, read the catalogue):
+  - `/shop`: every product, 4 columns on laptop and 2 on phone.
+  - `/shop/[category]`: one category, with its Hindi name. An unknown or hidden category gives a 404.
+  - `/search?q=`: search results, or a "nothing found" page with links to the categories.
+  - Filters: category (not on category pages), spice level 0 to 3, and a price range in whole rupees. They live in the URL (`?category=&spice=&min=&max=`) as a plain GET form, so they work without JavaScript and links can be shared. On phones they open in a sheet. Every value is validated and clamped on the server (`src/lib/filters.ts`).
+  - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`, which is not built yet and gives a 404.
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
 ### Planned
-Not built yet. Links in the header and footer to these pages do not work yet.
+Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
-- Shop and category pages, product pages with sizes, spice level, ingredients and allergens
-- Search and filters
+- Product pages with sizes, spice level, ingredients and allergens
 - Gift box builder
 - Sign up and login, with login shown in a panel at "Add to cart"
 - Cart, discount codes, free delivery bar, PIN-code delivery dates
@@ -80,8 +85,11 @@ docs/                      decisions.md and the design brief
 scripts/
   migrate.mts              Applies migrations (npm run db:migrate)
   gen-seed-sql.mts         Regenerates 003_seed_catalog.sql from the seed data
-src/app/                   Pages: layout, home, robots
+src/app/                   Pages: layout, home, robots, shop, shop/[category], search
 src/components/site/       Shell: banner, header, mobile menu, footer, logo, nav links
+src/components/product/    Product card, drawn pack art, nothing-found state
+src/components/filters/    Filter form, phone filter sheet, search box
+src/lib/                   money.ts (paise as ₹) and filters.ts (query-parameter parser)
 src/server/
   db.ts                    The only database access (server-only)
   catalog.ts               Catalogue read module
