@@ -7,7 +7,7 @@ import { mainNav } from "./nav";
 /** `dark` is for sitting on top of the dark home hero (white text, transparent background). */
 export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }) {
   const tone = variant === "dark" ? "text-white" : "text-plum";
-  const iconLink = "flex min-h-11 items-center gap-2 hover:underline underline-offset-4";
+  const iconLink = "flex min-h-11 min-w-11 items-center justify-center gap-2 hover:underline underline-offset-4";
   return (
     <header className={`flex items-center gap-8 px-gutter py-3 lg:px-gutter-lg lg:py-6 xl:gap-12 ${tone}`}>
       <Logo />
@@ -15,7 +15,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
         <ul className="flex gap-8">
           {mainNav.map((l) => (
             <li key={l.href}>
-              <Link href={l.href} className="inline-block py-2 hover:underline underline-offset-4">
+              <Link href={l.href} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
                 {l.name}
               </Link>
             </li>

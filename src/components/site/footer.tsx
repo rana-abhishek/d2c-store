@@ -15,7 +15,7 @@ export function SiteFooter() {
             <ul className="mt-1">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="inline-block py-1 hover:underline">
+                  <Link href={l.href} className="inline-flex min-h-11 items-center hover:underline">
                     {l.name}
                   </Link>
                 </li>
