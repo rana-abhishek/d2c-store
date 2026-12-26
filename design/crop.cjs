@@ -1,2 +1,3 @@
-const s=require('/home/abhishek/projects/portfolio/node_modules/sharp');
-Promise.all([[0,'ad1',4560],[4560,'ad2',4560],[9120,'ad3',4680]].map(([l,n,w])=>s('ad.png').extract({left:l,top:0,width:w,height:1500}).resize({width:2000}).toFile(n+'.png'))).then(()=>console.log('ok'));
+// split a wide board render into readable halves: node crop.cjs name parts
+const s=require(process.env.SHARP||'sharp');
+(async()=>{for(const a of process.argv.slice(2)){const [n,k]=a.split(':');const m=await s(n+'.png').metadata();const w=Math.floor(m.width/k);await Promise.all([...Array(+k)].map((_,i)=>s(n+'.png').extract({left:i*w,top:0,width:w,height:m.height}).resize({width:2000}).toFile(`${n}-${i+1}.png`)))}})();
