@@ -63,7 +63,7 @@ export async function listProducts(filter: ProductFilter = {}, sql: Db = getSql(
     ${filter.category ? sql`and c.slug = ${filter.category}` : sql``}
     ${filter.spice !== undefined ? sql`and p.spice_level = ${filter.spice}` : sql``}
     ${filter.minPaise !== undefined || filter.maxPaise !== undefined
-      ? sql`and exists (select 1 from product_sizes s where s.product_id = p.id and s.active
+      ? sql`and exists (select 1 from product_sizes s where s.product_id = p.id and s.active and s.stock > 0
           and s.price_paise >= ${filter.minPaise ?? 0} and s.price_paise <= ${filter.maxPaise ?? Number.MAX_SAFE_INTEGER})`
       : sql``}
     ${like ? sql`and (p.name ilike ${like} or p.short_line ilike ${like} or p.description ilike ${like})` : sql``}

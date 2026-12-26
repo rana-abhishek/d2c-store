@@ -103,7 +103,7 @@ export function FilterForm({
               min={0}
               step={1}
               defaultValue={query.min}
-              className="block min-h-11 w-full rounded-lg border-[1.5px] border-[#b995a2] px-3"
+              className="block min-h-11 w-full rounded-lg border-[1.5px] border-muted px-3"
             />
           </div>
           <div>
@@ -121,7 +121,7 @@ export function FilterForm({
               min={0}
               step={1}
               defaultValue={query.max}
-              className="block min-h-11 w-full rounded-lg border-[1.5px] border-[#b995a2] px-3"
+              className="block min-h-11 w-full rounded-lg border-[1.5px] border-muted px-3"
             />
           </div>
         </div>

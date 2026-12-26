@@ -22,16 +22,24 @@ export default async function SearchPage({ searchParams }: Props) {
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
       <h1 className="text-[2.5rem] leading-tight lg:text-[3.625rem]">{query.q ? (products.length ? `Results for “${query.q}”` : `Nothing found for “${query.q}”`) : "Search"}</h1>
       <SearchBox id="search-q" defaultValue={query.q} />
-      {products.length ? (
+      {products.length || (query.q && activeFilterCount(query, true) > 0) ? (
         <FilterLayout action="/search" query={query} categories={categories} count={products.length}>
-          <ProductGrid products={products} />
+          {products.length ? (
+            <ProductGrid products={products} />
+          ) : (
+            <NothingFound
+              heading="We couldn’t find a match"
+              hint="Check the spelling, or try fewer filters."
+              categories={categories}
+              clearHref={`/search?q=${encodeURIComponent(query.q ?? "")}`}
+            />
+          )}
         </FilterLayout>
       ) : (
         <NothingFound
           heading={query.q ? "We couldn’t find a match" : "What are you looking for?"}
           hint={query.q ? "Check the spelling, or try one of these instead." : "Type a product name above, or start from a category."}
           categories={categories}
-          clearHref={query.q && activeFilterCount(query, true) > 0 ? `/search?q=${encodeURIComponent(query.q)}` : undefined}
         />
       )}
     </div>

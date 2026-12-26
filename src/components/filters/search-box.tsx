@@ -13,7 +13,7 @@ export function SearchBox({ id, defaultValue = "", placeholder = "Search pickles
         defaultValue={defaultValue}
         maxLength={MAX_QUERY_LENGTH}
         placeholder={placeholder}
-        className="min-h-11 min-w-0 flex-1 rounded-pill border-[1.5px] border-[#b995a2] px-6 placeholder:text-muted"
+        className="min-h-11 min-w-0 flex-1 rounded-pill border-[1.5px] border-muted px-6 placeholder:text-muted"
       />
       <button type="submit" className="min-h-11 rounded-pill bg-saffron px-5 font-semibold text-plum">
         Search
