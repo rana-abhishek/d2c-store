@@ -1,21 +1,238 @@
 # Kairi Lane
 
-A demo online store for a fictional Indian food brand: pickles, chutneys, spices and snacks. Shoppers browse, build a gift box and place orders; the brand's team runs the store from a private admin dashboard. Payments are simulated and no goods are sold.
+A demo online store for a fictional Indian food brand: pickles, chutneys, spices and snacks. The finished store will let shoppers browse, build a gift box and place orders, while the brand's team runs it from a private admin dashboard. It is a portfolio piece that shows a D2C brand founder what their own shop could look like.
 
-Status: foundation in place, store being built. Address: https://store.abhishekrana.dev
+> **This is a demo.** All brands, products and data are fictional. Payments will be simulated (no provider, no real money), nothing is ever sent (no email, SMS or WhatsApp), and no goods are sold. Search engines are blocked. The demo login, when it is built, is **not safe for production**. Do not enter real details or a password you use elsewhere.
 
-- [Decisions, reasons and links](docs/decisions.md)
-- [Design brief](docs/superpowers/specs/2026-12-26-kairi-lane-store-design.md)
-- [Rules for agents](AGENTS.md)
+**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopping, accounts, checkout and admin are not built yet. See [Features](#features).
 
-## Local setup
+## Links
+| | |
+|---|---|
+| Live | https://store.abhishekrana.dev (currently the shell and an "Opening soon" home page) |
+| Figma | https://www.figma.com/design/AImj4stFJeBMQpL4HrzJx3 |
+| Repository | https://github.com/rana-abhishek/d2c-store |
+| Decisions and reasons | [docs/decisions.md](docs/decisions.md) |
+| Design brief | [docs/superpowers/specs/2026-12-26-kairi-lane-store-design.md](docs/superpowers/specs/2026-12-26-kairi-lane-store-design.md) |
+| Design system | [DESIGN.md](DESIGN.md) |
+| Rules for agents | [AGENTS.md](AGENTS.md) |
+
+## Contents
+- [Tech stack](#tech-stack)
+- [Features](#features)
+- [Project structure](#project-structure)
+- [Diagrams](#diagrams)
+- [CI/CD and deployment](#cicd-and-deployment)
+- [Secrets and variables](#secrets-and-variables)
+- [Local setup and scripts](#local-setup-and-scripts)
+- [Database, migrations and seeding](#database-migrations-and-seeding)
+- [Accessibility, security and privacy](#accessibility-security-and-privacy)
+- [How the agents work on this repo](#how-the-agents-work-on-this-repo)
+- [Contributing](#contributing)
+- [Troubleshooting](#troubleshooting)
+- [Contact](#contact)
+
+## Tech stack
+- Next.js 16 (App Router), React 19, strict TypeScript
+- Tailwind CSS 4, with design tokens in `src/app/globals.css`
+- Postgres (Supabase) through the `postgres` driver, server-side only
+- Vitest for tests; `embedded-postgres` gives a throwaway database locally
+- GitHub Actions for CI, Vercel for previews and production (region `bom1`)
+- Node 22.17.0 (`.nvmrc`)
+
+## Features
+
+### Built
+- **Page shell:** demo banner, header with category links, phone menu, footer, skip link, 44px tap targets. Fonts: Tiro Devanagari Hindi and Hind.
+- **Home page:** a placeholder ("Opening soon").
+- **`robots.txt`** disallows everything, and pages carry `noindex`.
+- **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
+- **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
+- **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
+
+### Planned
+Not built yet. Links in the header and footer to these pages do not work yet.
+
+**Shopper**
+- Shop and category pages, product pages with sizes, spice level, ingredients and allergens
+- Search and filters
+- Gift box builder
+- Sign up and login, with login shown in a panel at "Add to cart"
+- Cart, discount codes, free delivery bar, PIN-code delivery dates
+- Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
+- Account: orders, addresses, cancel until packed, delete account
+- Find an order by order number and phone
+- Information pages: delivery, returns, storage guide, contact, our kitchen, ingredients, privacy, terms
+
+**Admin** (private, invite-only, no link from the store)
+- Login, owner and admin roles
+- Products, photos, categories, discount codes and orders
+- Owner manages admins and can restore the original store
+
+The full list and the reasons are in [docs/decisions.md](docs/decisions.md) and the design brief.
+
+## Project structure
+```text
+.github/workflows/ci.yml   CI, preview and production deploy
+db/migrations/             Plain SQL migrations, applied in name order
+design/                    Drawings as code for the Figma designs, and photo credits
+docs/                      decisions.md and the design brief
+scripts/
+  migrate.mts              Applies migrations (npm run db:migrate)
+  gen-seed-sql.mts         Regenerates 003_seed_catalog.sql from the seed data
+src/app/                   Pages: layout, home, robots
+src/components/site/       Shell: banner, header, mobile menu, footer, logo, nav links
+src/server/
+  db.ts                    The only database access (server-only)
+  catalog.ts               Catalogue read module
+  migrate.ts               Migration runner
+  seed/                    Sample catalogue data, SQL writer and apply function
+tests/                     Vitest tests, most against real Postgres
+vercel.json                Region and a switch that turns off Vercel's own Git deploys
+```
+
+## Diagrams
+
+### Data model
+From `db/migrations/002_store_schema.sql`. Money is integer paise. Row level security is on for every table, with no policies.
+
+```mermaid
+erDiagram
+  categories ||--o{ products : has
+  products ||--o{ product_sizes : has
+  shoppers ||--o{ shopper_sessions : has
+  shoppers ||--o{ addresses : has
+  shoppers ||--o{ cart_lines : has
+  shoppers ||--o{ gift_boxes : has
+  shoppers |o--o{ orders : places
+  gift_boxes ||--o{ gift_box_items : holds
+  product_sizes ||--o{ gift_box_items : in
+  product_sizes |o--o{ cart_lines : in
+  gift_boxes |o--o| cart_lines : in
+  orders ||--o{ order_items : has
+  product_sizes ||--o{ order_items : sold_as
+  admins ||--o{ admin_sessions : has
+```
+
+`discount_codes`, `rate_limits` and `settings` stand alone and have no links to other tables.
+
+### Order flow (planned)
+Not built. This is the intended flow; stock is decided on the server in one transaction.
+
+```mermaid
+flowchart TD
+  A[Shopper adds to cart] --> B[Checkout]
+  B --> C[Server works out prices, discount and delivery]
+  C --> D[Simulated payment]
+  D -->|success| E[One transaction: reduce stock and place order]
+  D -->|failure| F[payment_failed]
+  E --> G[placed]
+  G --> H[packed]
+  H --> I[shipped]
+  I --> J[delivered]
+  G --> K[cancelled]
+```
+
+### CI and deploy
+```mermaid
+flowchart LR
+  PR[Pull request] --> V[verify: typegen, tsc, lint, test, build]
+  V --> S{Deploy secrets set?}
+  S -->|no| N[Skip deploys with a notice]
+  S -->|yes| P[Vercel preview and PR comment]
+  M[Push to main] --> V
+  V --> S2{Production secrets set?}
+  S2 -->|no| N
+  S2 -->|yes| DB[Migrate database] --> D[Deploy to production]
+```
+
+## CI/CD and deployment
+`.github/workflows/ci.yml` runs on pull requests and on pushes to `main`.
+
+1. **verify** (Node 22.17.0, Postgres 17 service): `npx next typegen`, `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run build`.
+2. **secrets** checks which deploy secrets exist. If they are missing it prints a notice and skips deploys.
+3. **deploy-preview** (pull requests from this repository): builds and deploys a Vercel preview and comments the URL on the PR.
+4. **deploy-production** (push to `main`): runs `npm run db:migrate`, then deploys to https://store.abhishekrana.dev.
+
+Vercel's own Git deploys are off (`vercel.json`); only this workflow deploys. A daily scheduled job in `vercel.json` to keep the free database awake is approved in AGENTS.md but is not present in the file today.
+
+## Secrets and variables
+Names only. Never put values in the repo.
+
+**GitHub secrets** (used by the workflow): `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`, `MIGRATION_DATABASE_URL`.
+
+**Runtime variables** (set in Vercel and in `.env.local`; see `.env.example`):
+
+| Name | Used for | Used by code today |
+|---|---|---|
+| `DATABASE_URL` | App database login (use the Supabase transaction pooler URL) | Yes |
+| `MIGRATION_DATABASE_URL` | `npm run db:migrate` only (direct or session pooler URL) | Yes |
+| `TEST_DATABASE_URL` | Throwaway Postgres for tests. CI provides it; when empty locally, `embedded-postgres` starts | Yes |
+| `SESSION_SECRET` | Signing sessions | Planned |
+| `CRON_SECRET` | Protecting scheduled jobs | Planned |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos | Planned |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics | Planned |
+
+## Local setup and scripts
 ```bash
 source ~/.nvm/nvm.sh && nvm use   # Node 22.17.0
 npm ci
+cp .env.example .env.local        # fill in DATABASE_URL when a page needs the database
 npm run dev
-npm test                          # starts its own throwaway Postgres
 ```
-Copy `.env.example` to `.env.local` when a page needs the database. `npm run db:migrate` applies `db/migrations/*.sql` once each.
 
-## CI and deploys
-GitHub Actions runs typegen, `tsc`, lint, tests against Postgres 17, and build. A pull request gets a Vercel preview, linked in a comment. A merge to `main` migrates the database and deploys to production. Deploys are skipped with a notice until `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` and, for production, `MIGRATION_DATABASE_URL` are set as GitHub secrets.
+| Script | What it does |
+|---|---|
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build and server |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run typegen` | `next typegen` |
+| `npm test` | Vitest. Starts its own throwaway Postgres if `TEST_DATABASE_URL` is empty |
+| `npm run db:migrate` | Applies new migrations |
+| `npx tsx scripts/gen-seed-sql.mts` | Rewrites `db/migrations/003_seed_catalog.sql` from `src/server/seed/catalog.ts` |
+
+Before handing off a change, run `npx next typegen`, `npx tsc --noEmit`, `npm run lint`, `npm test` and `npm run build`.
+
+## Database, migrations and seeding
+- Migrations are plain SQL in `db/migrations/`, applied in name order, once each, and recorded in `schema_migrations`. Never edit a migration that is on `main`.
+  - `001_lockdown_defaults.sql`: stops Supabase granting new tables to `anon` and `authenticated`.
+  - `002_store_schema.sql`: all store tables, with row level security on and no grants.
+  - `003_seed_catalog.sql`: the sample catalogue.
+- The sample catalogue lives in `src/server/seed/catalog.ts`. The SQL migration is generated from it, and `applyCatalogSeed` (`src/server/seed/apply.ts`) can write it again and reset seeded rows. Rows that are not part of the seed are left alone.
+- A merge to `main` runs migrations, then deploys.
+- **Previews use the live demo database and do not run migrations.** Merge a migration in its own PR before the PR that needs it, and keep it compatible with the code already live.
+- Every new table must turn on row level security with no policies, in its own migration. `tests/migrate.integration.test.ts` checks this.
+- All database access goes through `src/server/db.ts`. It recycles idle pools because frozen serverless instances keep dead sockets; the reason is in the file's comments.
+
+## Accessibility, security and privacy
+- **Accessibility:** semantic landmarks, a skip link, visible focus, 44px tap targets, colour pairs that pass WCAG AA (table in [DESIGN.md](DESIGN.md)). Hindi text carries `lang="hi"`.
+- **Security rules** (full list in [AGENTS.md](AGENTS.md)): server-only database access, row level security with no grants to `anon` or `authenticated`, a limited app database login, and money and stock decided on the server. Rules for passwords, rate limits, admin roles and uploads apply once those features exist.
+- **Privacy:** the repo is public and holds no secrets, `.env*` files (except `.env.example`) or real personal data. All sample data is fictional. Analytics will never receive names, emails, phones, addresses or order numbers.
+- **Demo limits:** payment is simulated, nothing is sent, and the site is hidden from search engines.
+
+## How the agents work on this repo
+Work is done by AI agents under Abhishek's direction; see [AGENTS.md](AGENTS.md) for the full rules.
+- **Builders** work on a branch and open one PR to `main`. They never merge or approve their own work.
+- **CEO agent** decides look, design and whether a page matches Figma.
+- **Visual QA** checks that a page works and looks right (not needed for docs-only or test-only PRs).
+- **Code Reviewer** decides whether code is safe and merges only when CI is green, Visual QA is PASS and the review verdict is APPROVE_FOR_MERGE, all on the same head commit. A new push resets all three. At most 3 fix rounds.
+- If the CEO and a reviewer still disagree, the task goes to Abhishek with both views and a recommendation.
+- **Protected files** need Abhishek's approval to change: `.github/workflows/*`, `vercel.json`, `.env*`.
+
+## Contributing
+1. Read [AGENTS.md](AGENTS.md) and [docs/decisions.md](docs/decisions.md).
+2. Branch from `main`; keep the change small.
+3. Run the checks listed under [Local setup and scripts](#local-setup-and-scripts).
+4. Open one PR to `main`. When a decision changes, edit `docs/decisions.md` in the same PR.
+
+## Troubleshooting
+- **`DATABASE_URL is not set`:** copy `.env.example` to `.env.local` and fill it in.
+- **Wrong Node version:** run `source ~/.nvm/nvm.sh && nvm use`.
+- **`npm test` fails in CI with no database:** CI must provide `TEST_DATABASE_URL`; a missing value fails on purpose and never skips.
+- **Database pages hang after a quiet spell:** the free Supabase project pauses after a week without activity. Resume it from the Supabase dashboard.
+- **A preview shows missing tables or columns:** previews do not run migrations. Merge the migration first.
+- **Deploys were skipped:** the Vercel secrets (and, for production, `MIGRATION_DATABASE_URL`) are not set in GitHub.
+
+## Contact
+hello@abhishekrana.dev
