@@ -20,7 +20,11 @@ export function SizePicker({ sizes, selectedId, basePath }: { sizes: ProductSize
         return (
           <li key={s.id} className="flex">
             {out ? (
-              <span aria-disabled="true" className={`${base} w-full border-rule bg-blush text-muted`}>
+              <span
+                aria-disabled="true"
+                aria-current={selected ? "true" : undefined}
+                className={`${base} w-full bg-blush text-muted ${selected ? "border-[2.5px] border-plum" : "border-rule"}`}
+              >
                 {inner}
               </span>
             ) : (
