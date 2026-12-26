@@ -20,6 +20,16 @@ it("renders a sold-out size as a disabled, non-link item with 'Sold out'", () =>
   expect(available).toContain('aria-current="true"');
 });
 
+it("marks a selected sold-out size as current with the selected border", () => {
+  const html = renderToStaticMarkup(
+    createElement(SizePicker, { sizes: [size("300", 0), size("500", 8)], selectedId: "300", basePath: "/shop/pickles/x" }),
+  );
+  const [soldOut, available] = [html.split("<li")[1], html.split("<li")[2]];
+  expect(soldOut).toContain('aria-current="true"');
+  expect(soldOut).toContain("border-plum");
+  expect(available).not.toContain('aria-current');
+});
+
 it("the card's Add to cart label starts with its visible text", () => {
   const product = { id: "1", slug: "x", categorySlug: "pickles", name: "Raw Mango Pickle", shortLine: "s", spiceLevel: 2, packArt: "a:jar:b:#2E6B3A", photoUrl: null, sizes: [size("300", 5)] } as unknown as Product;
   const html = renderToStaticMarkup(createElement(ProductCard, { product }));

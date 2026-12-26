@@ -31,3 +31,8 @@ it("builds an offer from server prices in rupees", () => {
   expect(ld.offers).toMatchObject({ priceCurrency: "INR", lowPrice: 320, highPrice: 490, offerCount: 2, availability: "https://schema.org/InStock" });
   expect(productJsonLd({ ...p, sizes: [] }, "/").offers).toBeUndefined();
 });
+
+it("absoluteUrl builds an absolute URL on the production domain", async () => {
+  const { absoluteUrl } = await import("../src/lib/site-url");
+  expect(absoluteUrl("/shop/a/x")).toBe("https://store.abhishekrana.dev/shop/a/x");
+});

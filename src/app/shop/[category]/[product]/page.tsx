@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PackArt } from "@/components/product/pack-art";
@@ -7,16 +8,17 @@ import { SizePicker } from "@/components/product/size-picker";
 import { SpiceLevel } from "@/components/product/product-card";
 import { productJsonLd, safeJson } from "@/components/product/json-ld";
 import { formatPaise } from "@/lib/money";
+import { absoluteUrl } from "@/lib/site-url";
 import { SPICE_LABELS, type RawParams } from "@/lib/filters";
 import { getProductBySlug } from "@/server/catalog";
 
 type Props = { params: Promise<{ category: string; product: string }>; searchParams: Promise<RawParams> };
 
-/** A product only exists under its own category's URL. */
-async function load(category: string, slug: string) {
+/** A product only exists under its own category's URL. Cached so metadata and page share one query. */
+const load = cache(async (category: string, slug: string) => {
   const product = await getProductBySlug(slug);
   return product && product.categorySlug === category ? product : null;
-}
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category, product: slug } = await params;
@@ -103,7 +105,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
           </dl>
         </div>
       </div>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(productJsonLd(product, basePath)) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJson(productJsonLd(product, absoluteUrl(basePath))) }} />
     </div>
   );
 }
