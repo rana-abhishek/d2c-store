@@ -38,6 +38,7 @@ Read first: `docs/decisions.md` (what was decided, why, and who decides) and the
 - Code Reviewer merges only when CI is green, Visual QA is PASS and the review verdict is APPROVE_FOR_MERGE, all on the same head SHA. A new push resets all three. At most 3 fix rounds.
 - The CEO agent decides everything about look, design and whether a page matches Figma.
 - If the CEO and a reviewer still disagree after the CEO has replied once, assign the task to Abhishek with both views and a recommendation.
+- Visual QA is N/A when a pull request changes only tests or documents (including SQL migrations with no app code). The Code Reviewer confirms that from the diff.
 - **Protected files** need Abhishek's approval to change: `.github/workflows/*`, `vercel.json`, `.env*`. Already approved: one daily scheduled job in `vercel.json` that keeps the free database awake.
 
 <!-- BEGIN:nextjs-agent-rules -->

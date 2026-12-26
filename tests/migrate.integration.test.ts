@@ -28,6 +28,8 @@ it("keeps every public table locked: row level security on, no policies, no publ
     select c.relname, r.rolname from pg_class c cross join pg_roles r
     where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'p', 'v', 'm') and r.rolname in ('anon', 'authenticated')
       and has_table_privilege(r.oid, c.oid, 'select, insert, update, delete')`;
+  const counted = await sql`select count(*)::int as n from pg_class where relnamespace = 'public'::regnamespace and relkind in ('r', 'p') and relname <> 'default_grants_probe'`;
+  expect(counted[0]?.n).toBeGreaterThanOrEqual(17); // schema_migrations plus the 16 store tables, so the checks above are not vacuous
   expect(open).toHaveLength(0);
   expect(granted).toHaveLength(0);
 });
