@@ -4,7 +4,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 
 > **This is a demo.** All brands, products and data are fictional. Payments will be simulated (no provider, no real money), nothing is ever sent (no email, SMS or WhatsApp), and no goods are sold. Search engines are blocked. The demo login, when it is built, is **not safe for production**. Do not enter real details or a password you use elsewhere.
 
-**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopping, accounts, checkout and admin are not built yet. See [Features](#features).
+**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopper accounts are built; the cart, checkout and admin are not built yet. See [Features](#features).
 
 ## Links
 | | |
@@ -58,15 +58,21 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`.
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
+- **Shopper accounts** (server actions, work without JavaScript):
+  - `/login` and `/create-account`. Emails are stored trimmed and lower-case, passwords are 10 to 200 characters. A wrong password and an unknown email give the same message and take the same time. The `next` parameter only accepts a relative path starting with a single `/`.
+  - `/account` (needs a login): greeting, an empty "Your orders" state (orders arrive in stage 4), saved addresses (add, edit, delete, set default; PIN code is 6 digits), change password (`/account/password`), log out, and delete account (`/account/delete`, asks for the password; the database cascades addresses and sessions).
+  - Passwords: `crypto.scrypt` with a random salt, parameters stored in the hash (`src/server/auth/password.ts`). Sessions: random 32-byte token in an httpOnly, SameSite=Lax cookie (`kl_session`, 30 days, Secure in production); only an HMAC-SHA256 of it is stored. Production fails closed if `SESSION_SECRET` is missing or under 32 characters. Rate limits: fixed window on `rate_limits` (`rateLimit(key, limit, windowSeconds)`), about 10 per 15 minutes for login by IP and by email, and for create account by IP.
+  - The header and phone menu say "Log in" or "Account" from a small readable `kl_in` hint cookie (no secret), so catalogue pages stay static. The real check happens on every protected page.
+
 ### Planned
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
 - Gift box builder
-- Sign up and login, with login shown in a panel at "Add to cart"
+- Login shown in a panel at "Add to cart"
 - Cart, discount codes, free delivery bar, PIN-code delivery dates
 - Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
-- Account: orders, addresses, cancel until packed, delete account
+- Account: orders and cancel until packed
 - Find an order by order number and phone
 
 **Admin** (private, invite-only, no link from the store)
@@ -89,9 +95,11 @@ src/app/                   Pages: layout, home, robots, shop, shop/[category], s
 src/components/site/       Shell: banner, header, mobile menu, footer, logo, nav links
 src/components/home/       Home hero, category tiles, featured row, gift and story bands
 src/components/product/    Product card, size picker, JSON-LD, drawn pack art, nothing-found state
+src/components/account/    Account form fields, address card, forms
 src/components/filters/    Filter form, phone filter sheet, search box
 src/lib/                   money.ts (paise as ₹) and filters.ts (query-parameter parser)
 src/server/
+  auth/                    Passwords, sessions, rate limits, shoppers and addresses
   db.ts                    The only database access (server-only)
   catalog.ts               Catalogue read module
   migrate.ts               Migration runner
@@ -177,7 +185,7 @@ Names only. Never put values in the repo.
 | `DATABASE_URL` | App database login (use the Supabase transaction pooler URL) | Yes |
 | `MIGRATION_DATABASE_URL` | `npm run db:migrate` only (direct or session pooler URL) | Yes |
 | `TEST_DATABASE_URL` | Throwaway Postgres for tests. CI provides it; when empty locally, `embedded-postgres` starts | Yes |
-| `SESSION_SECRET` | Signing sessions | Planned |
+| `SESSION_SECRET` | Keys the session token hash (32 or more characters; required in production) | Yes |
 | `CRON_SECRET` | Protecting scheduled jobs | Planned |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos | Planned |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics | Planned |

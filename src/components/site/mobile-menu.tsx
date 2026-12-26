@@ -4,11 +4,11 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { categories } from "./nav";
+import { useLoggedIn } from "./use-logged-in";
 
 const rowLink = "block border-b border-rule px-gutter py-[1.125rem] font-display text-[1.75rem] leading-tight";
 
 const extraLinks = [
-  { name: "Account", href: "/account" },
   { name: "Find an order", href: "/track" },
   { name: "Our kitchen", href: "/our-kitchen" },
   { name: "Contact", href: "/contact" },
@@ -17,6 +17,8 @@ const extraLinks = [
 export function MobileMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
+  const loggedIn = useLoggedIn();
+  const links = [loggedIn ? { name: "Account", href: "/account" } : { name: "Log in", href: "/login" }, ...extraLinks];
 
   // <dialog>.showModal() traps focus, makes the page inert, handles Escape and restores focus.
   useEffect(() => {
@@ -108,7 +110,7 @@ export function MobileMenu() {
             </button>
           </form>
           <ul className="py-3 text-lg">
-            {extraLinks.map(({ name, href }) => (
+            {links.map(({ name, href }) => (
               <li key={href}>
                 <Link href={href} prefetch={false} onClick={close} className="block px-gutter py-3">
                   {name}
