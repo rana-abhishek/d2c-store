@@ -94,3 +94,22 @@ it("saves a gift box note up to 200 characters and a cart discount code in capit
   await sql`update shoppers set cart_discount_code = 'WELCOME10' where id = ${sh.id}`;
   await rejects(sql`update shoppers set cart_discount_code = 'welcome10' where id = ${sh.id}`, CHECK);
 });
+
+it("keeps an order's gift box note, checkout token and simulated payment reference", async () => {
+  const { sizeId } = await seedSize();
+  const order = (n: string, extra: string | null, token: string | null, ref: string | null) => sql`insert into orders
+    (order_number, email, phone, ship_recipient, ship_line1, ship_city, ship_state, ship_pin, payment_method, subtotal_paise, total_paise, checkout_token, payment_ref)
+    values (${n}, 'd@example.com', '9', 'D', 'S', 'P', 'M', '411001', 'upi', 1, 1, ${token}, ${ref}) returning id`;
+  const token = "11111111-1111-4111-8111-111111111111";
+  const o = first(await order("KLT1", null, token, "SIM-UPI-7Q3K"));
+  await rejects(order("KLT2", null, token, null), UNIQUE);
+  await order("KLT3", null, null, null);
+  await order("KLT4", null, null, null);
+  await rejects(order("KLT5", null, null, "x".repeat(41)), CHECK);
+  await order("KLT6", null, null, "x".repeat(40));
+  const item = (note: string | null) => sql`insert into order_items (order_id, size_id, product_name, size_label, unit_price_paise, qty, gift_group, gift_box_label, gift_box_note)
+    values (${o.id}, ${sizeId}, 'Mango', '250 g', 29900, 1, 1, 'Box of 3 jars', ${note})`;
+  await item(null);
+  await item("x".repeat(200));
+  await rejects(item("x".repeat(201)), CHECK);
+});

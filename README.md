@@ -226,6 +226,7 @@ Before handing off a change, run `npx next typegen`, `npx tsc --noEmit`, `npm ru
   - `002_store_schema.sql`: all store tables, with row level security on and no grants.
   - `003_seed_catalog.sql`: the sample catalogue.
   - `004_gift_box_note_cart_code.sql`: gift box note and the shopper's saved cart discount code.
+  - `005_order_note_checkout_token.sql`: order gift box note, checkout token (one order per token) and simulated payment reference.
 - The sample catalogue lives in `src/server/seed/catalog.ts`. The SQL migration is generated from it, and `applyCatalogSeed` (`src/server/seed/apply.ts`) can write it again and reset seeded rows. Rows that are not part of the seed are left alone.
 - A merge to `main` runs migrations, then deploys.
 - **Previews use the live demo database and do not run migrations.** Merge a migration in its own PR before the PR that needs it, and keep it compatible with the code already live.
