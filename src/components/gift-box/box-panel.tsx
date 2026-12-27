@@ -75,7 +75,7 @@ export function BoxPanel({
             Log in to add this box to your cart
           </Link>
         ) : (
-          <FinishButton disabled={false} className={primary} />
+          <FinishButton disabled={false} className={primary} jars={jars} />
         )}
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import type { FormEvent } from "react";
+import { track } from "@/lib/analytics/track";
 import { finishGiftBox } from "@/server/gift-box";
 
 /**
@@ -27,9 +28,9 @@ export function GiftForm({ children }: { children: React.ReactNode }) {
   );
 }
 
-export function FinishButton({ disabled, className }: { disabled: boolean; className: string }) {
+export function FinishButton({ disabled, className, jars }: { disabled: boolean; className: string; jars: number }) {
   return (
-    <button type="submit" data-finish formAction={finishGiftBox} formMethod="post" disabled={disabled} className={className}>
+    <button type="submit" data-finish onClick={() => track("gift_box_added", { jars })} formAction={finishGiftBox} formMethod="post" disabled={disabled} className={className}>
       Add box to cart
     </button>
   );
