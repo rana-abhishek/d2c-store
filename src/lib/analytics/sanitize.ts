@@ -50,15 +50,27 @@ function pathOf(url: unknown): string {
   }
 }
 
+/** PostHog's own keys that carry no URL, referrer or personal data. Every other `$` key is dropped. IDs and times are never scrubbed. */
+const SYSTEM_KEYS = new Set([
+  "token", "distinct_id", "$session_id", "$window_id", "$device_id", "$insert_id", "$time", "$initialization_time", "$sent_at",
+  "$lib", "$lib_version", "$browser", "$browser_version", "$os", "$os_version", "$device_type", "$screen_width", "$screen_height",
+  "$viewport_width", "$viewport_height", "$timezone", "$is_identified", "$process_person_profile", "$lib_custom_api_host",
+  "$session_recording_start_reason", "$sdk_debug_retry_queue_size",
+]);
+const URL_KEYS = ["$current_url", "$pathname"];
+
 /**
- * The safety net run on every event before it leaves the browser. Replaces the URL and path with the route pattern,
- * drops the referrer fields, and scrubs every string. Call sites must still not pass personal data in the first place.
+ * The safety net run on every event before it leaves the browser. It is an allow-list: URL and path become the route
+ * pattern, listed PostHog keys pass untouched, and every other `$` key (session-entry URLs, referrers, hosts) is removed.
+ * Custom properties have every string scrubbed. Call sites must still not pass personal data in the first place.
  */
 export function sanitizeProperties<T extends Record<string, unknown>>(props: T): Record<string, unknown> {
-  const out = scrubValue(props) as Record<string, unknown>;
   const path = pathOf(props.$current_url ?? props.$pathname);
-  if ("$current_url" in out) out.$current_url = routePattern(path);
-  if ("$pathname" in out) out.$pathname = routePattern(path);
-  for (const k of ["$referrer", "$initial_referrer", "$referring_domain", "$initial_referring_domain", "$initial_current_url", "$initial_pathname"]) delete out[k];
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(props)) {
+    if (URL_KEYS.includes(k)) out[k] = routePattern(path);
+    else if (SYSTEM_KEYS.has(k)) out[k] = v;
+    else if (!k.startsWith("$")) out[k] = scrubValue(v);
+  }
   return out;
 }

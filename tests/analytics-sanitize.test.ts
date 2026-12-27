@@ -121,3 +121,28 @@ describe("track", () => {
     expect(beforeSend({ event: "x", properties: {} })).toBeNull();
   });
 });
+
+describe("sanitizeProperties allow-list", () => {
+  it("removes session-entry, initial, referrer and host keys and keeps ids intact", () => {
+    const out = sanitizeProperties({
+      $current_url: "http://localhost/shop/pickles/mango?ref=abc&email=a@b.com",
+      $session_entry_url: "http://localhost/checkout?foo=bar",
+      $session_entry_pathname: "/orders/KL-123456",
+      $session_entry_referrer: "http://example.com/private/path?x=1",
+      $session_entry_referring_domain: "example.com",
+      $session_entry_host: "localhost",
+      $prev_pageview_pathname: "/shop/a/b/c",
+      $host: "localhost:3000",
+      $initial_referrer: "x",
+      $session_id: "01a2b6f9-ce6e-7000-8123-4567890ba89b",
+      distinct_id: "01a2b6f9-ce6e-7000-8123-1234567890ba",
+      $initialization_time: "2026-01-01T00:00:00.000Z",
+      valid: true,
+    });
+    expect(Object.keys(out).filter((k) => /entry|initial_|referr|host|prev_/.test(k))).toEqual([]);
+    expect(out.$current_url).toBe("/shop/[category]/[product]");
+    expect(out.$session_id).toBe("01a2b6f9-ce6e-7000-8123-4567890ba89b");
+    expect(out.distinct_id).toBe("01a2b6f9-ce6e-7000-8123-1234567890ba");
+    expect(out.valid).toBe(true);
+  });
+});
