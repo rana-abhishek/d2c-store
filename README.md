@@ -285,3 +285,11 @@ Work is done by AI agents under Abhishek's direction; see [AGENTS.md](AGENTS.md)
 
 ## Contact
 hello@abhishekrana.dev
+
+## Team, settings and Restore original store (owner only)
+
+Every page and action here calls `requireOwner()` on the server; a plain admin gets "not found".
+
+- **Team** (`/admin/team`): the owner adds an admin or owner with a starting password they type and hand over themselves (nothing is emailed), resets a password (that person is logged out everywhere), changes a role, or removes a person (the row is kept with `active = false` and their sessions are deleted, so they are locked out at once). Adding a removed person's email again brings them back. The last active owner can never be removed or demoted: the check locks the owner rows inside one transaction, so two owners removing each other at the same moment cannot leave none.
+- **Settings** (`/admin/settings`): free delivery threshold, delivery fee, gift box names, jar counts and prices, and delivery days per PIN zone. Validated on the server with the same parsers the store reads with, then the store pages are revalidated, so changes show without a deploy. Box keys and PIN digits are not editable.
+- **Restore original store**: on Settings, behind typing `RESTORE`, limited to 3 per hour per owner. In one transaction it resets catalogue, prices, stock, categories, codes and settings to `src/server/seed/` (anything not in the seed is removed) and deletes all orders, carts, gift boxes, shoppers and their sessions. Admin accounts and sessions are kept.

@@ -1,4 +1,4 @@
-import type { Sql } from "postgres";
+import type { Sql, TransactionSql } from "postgres";
 import { categories, discountCodes, products, settings } from "./catalog";
 
 /**
@@ -7,7 +7,12 @@ import { categories, discountCodes, products, settings } from "./catalog";
  * part of the seed are left alone.
  */
 export async function applyCatalogSeed(sql: Sql) {
-  await sql.begin(async (tx) => {
+  await sql.begin((tx) => applySeedRows(tx));
+}
+
+/** The seed writes, for a caller that already holds a transaction (the owner's "Restore original store"). */
+export async function applySeedRows(tx: TransactionSql) {
+  {
     for (const c of categories) {
       await tx`insert into categories (slug, name, hindi_name, sort, status)
         values (${c.slug}, ${c.name}, ${c.hindiName}, ${c.sort}, 'visible')
@@ -38,5 +43,5 @@ export async function applyCatalogSeed(sql: Sql) {
         on conflict (code) do update set kind = excluded.kind, value = excluded.value, min_subtotal_paise = excluded.min_subtotal_paise,
           starts_at = excluded.starts_at, ends_at = excluded.ends_at, active = excluded.active`;
     }
-  });
+  }
 }
