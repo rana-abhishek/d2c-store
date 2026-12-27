@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useRef, useState, useSyncExternalStore } from "react";
+import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { addToCartAction } from "@/app/cart/actions";
 import { announceLogin, setCartCount } from "@/components/site/session-events";
 import { useLoggedIn } from "@/components/site/use-logged-in";
@@ -34,25 +34,27 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
   const loggedIn = useLoggedIn();
   const js = useJs();
   const buttonRef = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
+  const [manualOpen, setManualOpen] = useState(false);
   const [qty, setQty] = useState(1);
-  const [result, setResult] = useState<AddState>(idleAdd);
-  const [serverState, action, pending] = useActionState(async (prev: AddState, form: FormData) => {
-    const r = await addToCartAction(prev, form);
-    setResult(r);
-    if (r.status === "login") setOpen(true);
-    if (r.count !== undefined) setCartCount(r.count);
-    return r;
-  }, idleAdd);
-  const shown = result.status !== "idle" ? result : serverState;
+  // The server action itself (not a wrapper) so the form still posts without JavaScript.
+  const [serverState, action, pending] = useActionState(addToCartAction, idleAdd);
+  // Result of the panel's own add, only shown until the next server action answers.
+  const [panel, setPanel] = useState<{ r: AddState; after: AddState } | null>(null);
+  const [dismissed, setDismissed] = useState<AddState | null>(null);
+  const open = manualOpen || (serverState.status === "login" && dismissed !== serverState);
+  const shown = panel && panel.after === serverState ? panel.r : serverState;
+  useEffect(() => {
+    if (serverState.count !== undefined) setCartCount(serverState.count);
+  }, [serverState]);
   const quantity = Math.min(Math.max(1, qty), maxQty);
 
   const close = () => {
-    setOpen(false);
+    setManualOpen(false);
+    setDismissed(serverState);
     buttonRef.current?.focus();
   };
   const added = (r: AddState) => {
-    setResult(r);
+    setPanel({ r, after: serverState });
     if (r.count !== undefined) setCartCount(r.count);
     announceLogin();
     close();
@@ -67,7 +69,7 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
       onSubmit={(e) => {
         if (!loggedIn) {
           e.preventDefault();
-          setOpen(true);
+          setManualOpen(true);
         }
       }}
     >
