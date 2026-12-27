@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import type { Sql } from "postgres";
 import { getSql } from "./db";
 
@@ -77,9 +78,12 @@ export async function getProductBySlug(slug: string, sql: Db = getSql()): Promis
 }
 
 /** Visible categories for the shell (header, footer, menu, 404). A database failure gives no category links instead of breaking every page. */
-export async function listNavCategories(sql: Db = getSql()): Promise<Pick<Category, "name" | "slug" | "hindiName">[]> {
+/** One categories read per request: the layout shell and the home page both need it. */
+export const listCategoriesOnce = cache(() => listCategories());
+
+export async function listNavCategories(sql?: Db): Promise<Pick<Category, "name" | "slug" | "hindiName">[]> {
   try {
-    return (await listCategories(sql)).map(({ name, slug, hindiName }) => ({ name, slug, hindiName }));
+    return (await (sql ? listCategories(sql) : listCategoriesOnce())).map(({ name, slug, hindiName }) => ({ name, slug, hindiName }));
   } catch {
     return [];
   }

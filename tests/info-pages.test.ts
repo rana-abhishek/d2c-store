@@ -37,3 +37,17 @@ describe("delivery page matches the seed catalogue", () => {
     expect(src).toContain(`${min} to ${max} days`);
   });
 });
+
+describe("internal links resolve to real routes", () => {
+  it("every literal href in the site shell and info components points at an existing page", async () => {
+    const { readFileSync, readdirSync } = await import("node:fs");
+    const files = ["site", "info"].flatMap((d) => readdirSync(`src/components/${d}`).map((f) => `src/components/${d}/${f}`)).filter((f) => /\.tsx?$/.test(f));
+    const hrefs = new Set<string>();
+    for (const f of files) for (const m of readFileSync(f, "utf8").matchAll(/href[:=]\s*\{?\s*"(\/[^"?#]*)"/g)) hrefs.add(m[1]!);
+    expect(hrefs.size).toBeGreaterThan(10);
+    for (const h of hrefs) {
+      const dir = h === "/" ? "src/app" : `src/app${h}`;
+      expect(existsSync(`${dir}/page.tsx`), `${h} has no page`).toBe(true);
+    }
+  });
+});

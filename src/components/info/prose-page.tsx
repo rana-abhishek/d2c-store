@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const helpLinks = [
-  { name: "Track an order", href: "/track" },
+  { name: "Track an order", href: "/find-order" },
   { name: "Delivery", href: "/delivery" },
   { name: "Returns", href: "/returns" },
   { name: "Storage guide", href: "/storage-guide" },
