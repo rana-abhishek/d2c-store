@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { logout } from "./actions";
+import { OrderList } from "@/components/orders/order-row";
 import { AddressCard } from "@/components/account/address-card";
 import { outlineButton, textLink } from "@/components/account/field";
 import { ADDRESS_MAX, listAddresses } from "@/server/auth/addresses";
 import { requireShopper } from "@/server/auth/session";
+import { listOrders } from "@/server/orders/read";
 
 export const metadata: Metadata = { title: "Your account | Kairi Lane", robots: { index: false, follow: false } };
 
 export default async function AccountPage() {
   const shopper = await requireShopper("/account");
-  const addresses = await listAddresses(shopper.id);
+  const [addresses, orders] = await Promise.all([listAddresses(shopper.id), listOrders(shopper.id, 4)]);
   const first = shopper.name.split(" ")[0];
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
@@ -20,13 +22,24 @@ export default async function AccountPage() {
           <h2 id="orders-h" className="mb-3 text-[1.75rem] lg:text-[2.125rem]">
             Your orders
           </h2>
-          <div className="border-t border-rule py-8">
-            <p className="text-lead">You have not placed an order yet.</p>
-            <p className="mt-1 text-muted">When you do, it will show up here.</p>
-            <Link href="/shop" className={`${outlineButton} mt-5`}>
-              Browse the shop
-            </Link>
-          </div>
+          {orders.length ? (
+            <>
+              <OrderList orders={orders.slice(0, 3)} />
+              <p className="mt-3">
+                <Link href="/orders" className={textLink}>
+                  {orders.length > 3 ? "See all orders" : "Open orders page"}
+                </Link>
+              </p>
+            </>
+          ) : (
+            <div className="border-t border-rule py-8">
+              <p className="text-lead">You have not placed an order yet.</p>
+              <p className="mt-1 text-muted">When you do, it will show up here.</p>
+              <Link href="/shop" className={`${outlineButton} mt-5`}>
+                Browse the shop
+              </Link>
+            </div>
+          )}
         </section>
         <div className="grid content-start gap-4">
           <section aria-labelledby="addr-h">
