@@ -28,7 +28,7 @@ export const footerColumns = [
       { name: "Returns", href: "/returns" },
       { name: "Storage guide", href: "/storage-guide" },
       { name: "Contact", href: "/contact" },
-      { name: "Find an order", href: "/track" },
+      { name: "Find an order", href: "/find-order" },
     ],
   },
   {
