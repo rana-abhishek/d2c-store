@@ -113,18 +113,9 @@ export default async function CartPage() {
               </div>
             </dl>
             <p className="mt-1 text-small text-muted">Includes GST</p>
-            {/* Checkout arrives in stage 4: focusable but inert, with the reason in the text. */}
-            <button
-              type="button"
-              aria-disabled="true"
-              aria-describedby="checkout-note"
-              className={`${primaryButton} mt-5 w-full cursor-not-allowed opacity-60`}
-            >
+            <Link href="/checkout" className={`${primaryButton} mt-5 w-full`}>
               Go to checkout
-            </button>
-            <p id="checkout-note" className="mt-3 text-small">
-              Checkout is not open yet, so you cannot place an order for now.
-            </p>
+            </Link>
           </div>
           {estimate?.ok ? (
             <p className="mt-5">
