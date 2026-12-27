@@ -54,11 +54,11 @@ export function ErrorBox({ title, children }: { title?: string; children?: React
 }
 
 /** Announces failed field checks to screen readers. Each item links to its field. Works without JavaScript. */
-export function ErrorSummary({ errors }: { errors?: Partial<Record<string, string>> }) {
+export function ErrorSummary({ errors, id }: { errors?: Partial<Record<string, string>>; id?: string }) {
   const items = Object.entries(errors ?? {}).filter(([, m]) => m);
   if (items.length === 0) return null;
   return (
-    <div role="alert" className="mt-6 rounded-xl border-[1.5px] border-[#B3261E] bg-[#FBE4DF] px-5 py-4 text-[#7D1710]">
+    <div id={id} tabIndex={id ? -1 : undefined} role="alert" className="mt-6 rounded-xl border-[1.5px] border-[#B3261E] bg-[#FBE4DF] px-5 py-4 text-[#7D1710]">
       <p className="font-semibold">Please check the highlighted fields.</p>
       <ul className="mt-1 list-disc pl-5">
         {items.map(([name, message]) => (

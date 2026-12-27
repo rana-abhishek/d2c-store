@@ -13,17 +13,18 @@ export type CancelResult =
  * Two cancels at the same moment queue on the row lock, and the second sees `cancelled`, so stock is restored once.
  *
  * `by` says who is asking: a shopper must own the order. `visitor` means the caller already holds a valid find-an-order cookie for it.
+ * `admin` (the caller already passed `requireAdmin()`) may also cancel a `packed` order, but nothing from `shipped` on.
  */
-export async function cancelOrder(orderNumber: string, by: { shopperId: string } | "visitor", sql: Sql = getSql()): Promise<CancelResult> {
+export async function cancelOrder(orderNumber: string, by: { shopperId: string } | "visitor" | "admin", sql: Sql = getSql()): Promise<CancelResult> {
   const number = normalizeOrderNumber(orderNumber);
   if (!number) return { ok: false, reason: "not_found" };
   return sql.begin(async (tx): Promise<CancelResult> => {
     const sx = tx as unknown as Sql;
     const [o] = await sx`select id, status, shopper_id, discount_code from orders where order_number = ${number} for update`;
-    if (!o || (by !== "visitor" && String(o.shopper_id) !== by.shopperId)) return { ok: false, reason: "not_found" };
+    if (!o || (by !== "visitor" && by !== "admin" && String(o.shopper_id) !== by.shopperId)) return { ok: false, reason: "not_found" };
     if (o.status === "cancelled") return { ok: false, reason: "already_cancelled" };
-    if (o.status === "packed" || o.status === "shipped" || o.status === "delivered") return { ok: false, reason: "packed" };
-    if (o.status !== "placed") return { ok: false, reason: "not_cancellable" };
+    if ((o.status === "packed" && by !== "admin") || o.status === "shipped" || o.status === "delivered") return { ok: false, reason: "packed" };
+    if (o.status !== "placed" && o.status !== "packed") return { ok: false, reason: "not_cancellable" };
     await sx`update orders set status = 'cancelled', cancelled_at = now() where id = ${o.id}`;
     await sx`
       update product_sizes s set stock = s.stock + q.qty
