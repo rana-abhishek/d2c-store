@@ -22,7 +22,8 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
   const titleId = useId();
   const [state, action, pending] = useActionState(async (prev: AddState, form: FormData) => {
     const next = await loginAndAdd(prev, form);
-    if (next.status === "added") onAdded(next);
+    // Any answer other than "log in again" means the session started, so close and show the result at the button.
+    if (next.status !== "login") onAdded(next);
     return next;
   }, idleAdd);
   const form = state.form ?? {};
@@ -58,8 +59,9 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
       aria-labelledby={titleId}
       onClose={onClose}
       onClick={(ev) => ev.target === ev.currentTarget && ev.currentTarget.close()}
-      className="m-auto max-h-[92dvh] w-[31.25rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl bg-white p-10 text-plum backdrop:bg-[rgba(43,10,21,0.62)] max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:m-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[1.25rem] max-sm:p-5 max-sm:pb-7"
+      className="m-auto max-h-[92dvh] w-[31.25rem] max-w-[calc(100vw-2rem)] overflow-y-auto rounded-2xl bg-white p-0 text-plum backdrop:bg-[rgba(43,10,21,0.62)] max-sm:inset-x-0 max-sm:bottom-0 max-sm:top-auto max-sm:m-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none max-sm:rounded-t-[1.25rem]"
     >
+      <div className="p-10 max-sm:p-5 max-sm:pb-7">
       <div className="flex items-start justify-between gap-4">
         <h2 id={titleId} className="text-[1.875rem] leading-tight sm:text-[2.375rem]">
           Log in to add this to your cart
@@ -117,6 +119,7 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
           {pending ? "Please wait…" : mode === "create" ? "Create account and add to cart" : "Log in and add to cart"}
         </button>
       </form>
+      </div>
       </div>
     </dialog>
   );

@@ -95,7 +95,6 @@ export default async function ProductPage({ params, searchParams }: Props) {
             ) : (
               <>
                 <span
-                  aria-disabled="true"
                   className="flex min-h-12 w-full items-center justify-center rounded-pill bg-saffron px-8 font-semibold text-plum opacity-60"
                 >
                   Sold out

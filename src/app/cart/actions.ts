@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import type { AddState, CodeState } from "@/components/cart/state";
 import { checkLogin, checkSignup } from "@/server/auth/credentials";
+import { rateLimit } from "@/server/auth/rate-limit";
 import { cleanNext } from "@/server/auth/next-path";
 import { getShopper, startSession } from "@/server/auth/session";
 import { addToCart, cartCount, getCart, removeLine, setLineQty, type AddResult } from "@/server/cart";
@@ -61,6 +62,9 @@ export async function applyCodeAction(_prev: CodeState, form: FormData): Promise
   if (!shopper) redirect("/login?next=%2Fcart");
   const code = normalizeCode(form.get("code"));
   if (!code) return { error: "Enter a code.", value: "" };
+  // Stops guessing codes one by one.
+  const limit = await rateLimit(`code:shopper:${shopper.id}`, 20, 15 * 60);
+  if (!limit.ok) return { error: "Too many tries. Wait a few minutes and try again.", value: code };
   const row = code.length <= CODE_MAX_LENGTH ? await findCode(code) : null;
   if (!row) return { error: "We do not recognise that code.", value: code };
   const cart = await getCart(shopper.id);
