@@ -17,6 +17,7 @@
     "typegen": "next typegen"
   },
   "dependencies": {
+    "@vercel/blob": "^3.0.1",
     "next": "^16.5.3",
     "postgres": "^4.3.0",
     "react": "^19.3.1",
