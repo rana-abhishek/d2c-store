@@ -117,6 +117,14 @@ describe("track", () => {
     const beforeSend = init.mock.calls[0]![1].before_send as (e: unknown) => { properties: Record<string, unknown> } | null;
     const ev = beforeSend({ event: "x", properties: { $current_url: "https://s.example/orders/KL-123456", $referrer: "https://r.example/a" } });
     expect(ev?.properties).toEqual({ $current_url: "/orders/[orderNumber]" });
+    const withPerson = beforeSend({ event: "x", properties: { $heatmap_data: { "http://s/checkout/placed/KL-123456": [] } }, $set: { $current_url: "http://s/?a=1" }, $set_once: { $initial_referrer: "http://r" } }) as Record<string, unknown>;
+    expect(withPerson).not.toHaveProperty("$set");
+    expect(withPerson).not.toHaveProperty("$set_once");
+    expect(withPerson.properties).toEqual({});
+    expect(init.mock.calls[0]![1]).toMatchObject({
+      capture_heatmaps: false, capture_dead_clicks: false, capture_performance: false, capture_exceptions: false,
+      disable_web_experiments: true, save_referrer: false, disable_external_dependency_loading: true,
+    });
     window.location.pathname = "/admin";
     expect(beforeSend({ event: "x", properties: {} })).toBeNull();
   });

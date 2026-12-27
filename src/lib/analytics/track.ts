@@ -20,6 +20,14 @@ function load(): Promise<PostHog> {
       capture_pageview: false,
       capture_pageleave: false,
       disable_session_recording: true,
+      // Dashboard settings must never switch these on: heatmaps key data by raw URL, exceptions carry free text.
+      capture_heatmaps: false,
+      capture_dead_clicks: false,
+      capture_performance: false,
+      capture_exceptions: false,
+      disable_web_experiments: true,
+      save_referrer: false,
+      disable_external_dependency_loading: true,
       disable_surveys: true,
       disable_conversations: true,
       advanced_disable_flags: true,
@@ -28,6 +36,9 @@ function load(): Promise<PostHog> {
       before_send: (event) => {
         if (!event || isAdminPath(window.location.pathname)) return null;
         event.properties = sanitizeProperties(event.properties ?? {});
+        // Person info would carry the initial URL and referrer.
+        delete event.$set;
+        delete event.$set_once;
         return event;
       },
     });

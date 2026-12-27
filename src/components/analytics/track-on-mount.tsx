@@ -18,6 +18,7 @@ export function TrackOnMount<E extends AnalyticsEvent>({ event, props, onceKey }
         sessionStorage.setItem(k, "1");
       } catch {}
     }
+    // The cast gets around the conditional rest-tuple type of track(); `sent` came from typed props.
     (track as (e: E, p: AnalyticsEvents[E]) => void)(event, JSON.parse(sent));
   }, [event, sent, onceKey]);
   return null;
