@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Hind, Tiro_Devanagari_Hindi } from "next/font/google";
+import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { DemoBanner } from "@/components/site/demo-banner";
 import { SiteFooter } from "@/components/site/footer";
 import { StoreChrome } from "@/components/site/store-chrome";
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to content
         </a>
+        <AnalyticsProvider />
         <DemoBanner />
         <StoreChrome>
           <RouteHeader />

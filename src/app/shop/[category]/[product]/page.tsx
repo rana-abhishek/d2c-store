@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackOnMount } from "@/components/analytics/track-on-mount";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { PinCheck } from "@/components/product/pin-check";
 import { PackArt } from "@/components/product/pack-art";
@@ -65,6 +66,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
             <PackArt art={product.packArt} className="h-[75%] w-auto" />
           )}
         </div>
+        <TrackOnMount event="product_viewed" props={{ category: product.categorySlug, product: product.slug }} />
         <div>
           <h1 className="text-[2.5rem] leading-tight lg:text-[3.625rem]">{product.name}</h1>
           <p className="mt-3 text-lead">{product.shortLine}</p>

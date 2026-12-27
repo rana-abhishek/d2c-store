@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { TrackOnMount } from "@/components/analytics/track-on-mount";
 import { notFound } from "next/navigation";
 import { outlineButton } from "@/components/account/field";
 import { Timeline } from "@/components/orders/timeline";
@@ -34,6 +35,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const notice = c ? NOTICE[c] : undefined;
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
+      {c === "cancelled" ? <TrackOnMount event="order_cancelled" props={{}} onceKey={order.orderNumber} /> : null}
       <p>
         <Link href={access.by === "visitor" ? "/find-order" : "/orders"} className="underline underline-offset-4">
           {access.by === "visitor" ? "Track another order" : "All orders"}

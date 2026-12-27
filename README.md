@@ -218,7 +218,25 @@ Names only. Never put values in the repo.
 | `SESSION_SECRET` | Keys the session token hash (32 or more characters; required in production) | Yes |
 | `CRON_SECRET` | Protecting scheduled jobs (Vercel Cron sends it as a bearer token) | Yes |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos (admin upload). Without it the product form says upload is not set up | Optional locally |
-| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics | Planned |
+| `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics (PostHog). Both must be set, or nothing loads | Yes |
+
+## Analytics and privacy
+PostHog loads in the browser only, after the page is shown, and only when both `NEXT_PUBLIC_POSTHOG_*` variables are set. It stores nothing in the browser (no cookie, no local storage), never identifies anyone, records no sessions, and sends nothing on `/admin`. Page views carry the route pattern (for example `/shop/[category]/[product]`), never the real URL, query string or referrer. A safety net also strips order numbers (`KL-` and six digits), emails and phone-like digit runs from every property.
+
+The only events sent, with their only properties:
+
+| Event | Properties |
+|---|---|
+| `$pageview` | route pattern |
+| `product_viewed` | `category`, `product` (slugs) |
+| `added_to_cart` | `product`, `size`, `quantity` |
+| `gift_box_added` | `jars` |
+| `discount_applied` | `valid` (true or false, never the code) |
+| `checkout_started` | `items` |
+| `payment_succeeded` / `payment_declined` | `method` |
+| `order_cancelled` | none |
+
+The code is in `src/lib/analytics/`.
 
 ## Scheduled job
 `/api/cron/keep-awake` runs `select 1` once a day at 03:00 UTC (set in `vercel.json`) so Supabase's free plan does not pause the database. It needs `Authorization: Bearer <CRON_SECRET>` and returns `{ "ok": true }`; without it the answer is 401. To call it by hand:

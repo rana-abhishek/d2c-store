@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { track } from "@/lib/analytics/track";
 import { applyCodeAction } from "@/app/cart/actions";
 import type { CodeState } from "./state";
 
@@ -8,7 +9,12 @@ const none: CodeState = {};
 
 /** Apply a discount code. The server checks it against the cart; works without JavaScript. */
 export function CodeForm() {
-  const [state, action, pending] = useActionState(applyCodeAction, none);
+  // Tracked here, not in an effect: on success the cart swaps this form out, so an effect would never run.
+  const [state, action, pending] = useActionState(async (prev: CodeState, form: FormData) => {
+    const result = await applyCodeAction(prev, form);
+    if (result.done || result.error) track("discount_applied", { valid: !!result.done });
+    return result;
+  }, none);
   return (
     <form action={action} className="mt-6" noValidate>
       <label htmlFor="cart-code" className="block font-semibold">
