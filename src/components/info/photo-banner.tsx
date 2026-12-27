@@ -1,7 +1,5 @@
 import Image from "next/image";
 
-export type Photo = { src: string; alt: string };
-
 /** Full-width photo with the page title laid over a plum wash. Decorative photo, so empty alt by default. */
 export function PhotoBanner({ title, lead, src }: { title: string; lead: string; src: string }) {
   return (
@@ -15,7 +13,7 @@ export function PhotoBanner({ title, lead, src }: { title: string; lead: string;
   );
 }
 
-export function PhotoCredits({ credits }: { credits: { name: string; author: string; url: string }[] }) {
+export function PhotoCredits({ credits }: { credits: { name: string; author?: string; url: string }[] }) {
   return (
     <div className="mt-16 text-small text-muted">
       <p>Photos, all CC0:</p>
@@ -25,7 +23,7 @@ export function PhotoCredits({ credits }: { credits: { name: string; author: str
             <a href={c.url} className="inline-flex min-h-11 min-w-11 items-center justify-center underline underline-offset-2" rel="noreferrer">
               {c.name}
             </a>
-            {c.author !== "None" && ` by ${c.author}`}
+            {c.author && ` by ${c.author}`}
           </li>
         ))}
       </ul>
