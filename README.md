@@ -4,7 +4,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 
 > **This is a demo.** All brands, products and data are fictional. Payments will be simulated (no provider, no real money), nothing is ever sent (no email, SMS or WhatsApp), and no goods are sold. Search engines are blocked. The demo login, when it is built, is **not safe for production**. Do not enter real details or a password you use elsewhere.
 
-**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopper accounts are built; the cart, checkout and admin are not built yet. See [Features](#features).
+**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopper accounts and the cart are built; checkout and admin are not built yet. See [Features](#features).
 
 ## Links
 | | |
@@ -46,8 +46,8 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 - **Page shell:** demo banner, header with category links, phone menu, footer, skip link, 44px tap targets. Fonts: Tiro Devanagari Hindi and Hind.
 - **Information pages** (static): our kitchen, ingredients, delivery, returns, storage guide, contact, privacy, terms, plus the not-found and error pages. Photos on our kitchen and ingredients are CC0, credited on the pages and in `public/info/credits.json`.
 - **Home page** (`/`): dark hero with the header over it, category tiles with Hindi names, a featured product row (same product card as the shop), a gift box band linking to `/gift-box`  and a story band linking to `/our-kitchen`. Hero photo is a free-licence image with credits in `public/home/credits.json`.
-- **Product page** (`/shop/[category]/[product]`): photo or drawn pack art, short line, spice level in text, size picker (`?size=`, works without JavaScript; each size shows its own price and an out-of-stock size is disabled and labelled), description, ingredients, allergens, shelf life, storage and Product JSON-LD. "Add to cart" is a focusable button that looks disabled, with a note that the cart is not open yet. An unknown or hidden product, or one under the wrong category, gives a 404.
-- **Gift box builder** (`/gift-box`): box sizes come from the `gift_boxes` setting. Pickles and chutneys only; each jar is the product's smallest in-stock size. The draft lives in the URL (`?box=box-4&jar=12&jar=15&note=...`), so it works without JavaScript (GET form buttons redirect to the clean URL) and updates in place with JavaScript. Finishing needs a login (logged out, the button goes to `/login?next=…` with the selection kept), re-checks the box on the server and writes the box, its jars and one cart line in one transaction, then goes to `/cart` (404 until the cart page is merged).
+- **Gift box builder** (`/gift-box`): box sizes come from the `gift_boxes` setting. Pickles and chutneys only; each jar is the product's smallest in-stock size. The draft lives in the URL (`?box=box-4&jar=12&jar=15&note=...`), so it works without JavaScript (GET form buttons redirect to the clean URL) and updates in place with JavaScript. Finishing needs a login (logged out, the button goes to `/login?next=…` with the selection kept), re-checks the box on the server and writes the box, its jars and one cart line in one transaction, then goes to `/cart`.
+- **Product page** (`/shop/[category]/[product]`): photo or drawn pack art, short line, spice level in text, size picker (`?size=`, works without JavaScript; each size shows its own price and an out-of-stock size is disabled and labelled), description, ingredients, allergens, shelf life, storage and Product JSON-LD. A quantity stepper (1 to 10, held to the stock) and a working "Add to cart". An unknown or hidden product, or one under the wrong category, gives a 404.
 - **`robots.txt`** disallows everything, and pages carry `noindex`.
 - **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
 - **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
@@ -56,8 +56,8 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - `/shop/[category]`: one category, with its Hindi name. An unknown or hidden category gives a 404.
   - `/search?q=`: search results, or a "nothing found" page with links to the categories.
   - Filters: category (not on category pages), spice level 0 to 3, and a price range in whole rupees. They live in the URL (`?category=&spice=&min=&max=`) as a plain GET form, so they work without JavaScript and links can be shared. On phones they open in a sheet. Every value is validated and clamped on the server (`src/lib/filters.ts`).
-  - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`.
 - **PIN-code delivery dates:** a delivery note on each product page and a "When will it arrive?" band on the home page. The date counts working days (no Sundays) in India time from the zone in the `pin_zones` setting, and the PIN is remembered in a `kl_pin` cookie for 90 days. Settings readers are in `src/server/settings.ts` (read on every request, bad data falls back to the seed values). Gift box rules are in `src/lib/gift-box.ts`.
+  - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" adds the default size (the first one in stock). Product links go to `/shop/[category]/[product]`.
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
 - **Shopper accounts** (server actions, work without JavaScript):
@@ -66,12 +66,18 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - Passwords: `crypto.scrypt` with a random salt, parameters stored in the hash (`src/server/auth/password.ts`). Sessions: random 32-byte token in an httpOnly, SameSite=Lax cookie (`kl_session`, 30 days, Secure in production); only an HMAC-SHA256 of it is stored. Production fails closed if `SESSION_SECRET` is missing or under 32 characters. Rate limits: fixed window on `rate_limits` (`rateLimit(key, limit, windowSeconds)`), about 10 per 15 minutes for login by IP and by email, and for create account by IP.
   - The header and phone menu say "Log in" or "Account" from a small readable `kl_in` hint cookie (no secret), so catalogue pages stay static. The real check happens on every protected page.
 
+- **Cart** (`/cart`, needs a login; works without JavaScript):
+  - Lines with quantity change and remove, gift boxes (read from the database; removing one removes the whole box), the free delivery bar (accessible progress bar, "Add ₹299 more for free delivery"), discount code apply and remove, order summary, delivery date from the default address PIN or else the `kl_pin` cookie, and an empty state. "Go to checkout" is focusable but inert until stage 4.
+  - **Add to cart** sends only a size id and a quantity. One SQL statement inserts or raises the line (`cart_lines_shopper_size_key`) and holds it to `min(10, stock)`, for a published product in a visible category with an active size in stock. Two taps at once cannot pass the stock.
+  - **Login panel** at "Add to cart" for logged-out visitors (modal dialog, bottom sheet on phones): Log in and Create account tabs, one server action logs in or signs up and then adds the item. It uses the same checks and rate limits as the pages (`src/server/auth/credentials.ts`). Without JavaScript the button is a form that sends the visitor to `/login?next=<this page>`.
+  - **Discount codes:** the code is trimmed and upper-cased. It must be active, inside `starts_at` and `ends_at`, the subtotal at least `min_subtotal_paise`, and `used_count < max_uses` when limited. Percent rounds down to whole paise; flat is capped at the subtotal. The code is saved on `shoppers.cart_discount_code` and checked again on every render; if it stops working the cart says why and leaves it out of the totals. `used_count` goes up when an order is placed (stage 4).
+  - **Totals** come only from `src/server/cart.ts`: `priceCart` (pure: subtotal, then discount, then delivery, which is free when the discounted subtotal reaches `free_delivery_min_paise`) and `getCart`. Lines whose product or category is no longer visible, or whose size is inactive or sold out, show "No longer available" and are not counted; a quantity above the stock is counted at the stock, with a note. Stage 4 checkout reuses these.
+  - **Header cart count:** read in the browser from `/api/cart/count` (no cache) so catalogue pages stay static.
+
 ### Planned
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
-- Login shown in a panel at "Add to cart"
-- Cart, discount codes, free delivery bar
 - Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
 - Account: orders and cancel until packed
 - Find an order by order number and phone
@@ -134,12 +140,14 @@ erDiagram
 
 `discount_codes`, `rate_limits` and `settings` stand alone and have no links to other tables.
 
-### Order flow (planned)
-Not built. This is the intended flow; stock is decided on the server in one transaction.
+### Order flow
+The first step (cart, with the discount and delivery worked out on the server) is built; the rest arrives in stage 4. Stock is decided on the server in one transaction.
 
 ```mermaid
 flowchart TD
-  A[Shopper adds to cart] --> B[Checkout]
+  L[Login panel if logged out] --> A
+  A[Shopper adds to cart] --> CT[Cart: server prices, code, free delivery bar]
+  CT --> B[Checkout, stage 4]
   B --> C[Server works out prices, discount and delivery]
   C --> D[Simulated payment]
   D -->|success| E[One transaction: reduce stock and place order]

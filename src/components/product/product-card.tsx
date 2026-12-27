@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { SPICE_LABELS } from "@/lib/filters";
 import { formatPaise } from "@/lib/money";
+import { AddToCart } from "@/components/cart/add-to-cart";
+import { MAX_QTY } from "@/lib/cart";
 import type { Product } from "@/server/catalog";
 import { PackArt } from "./pack-art";
+import { pickSize } from "./pick-size";
 
 /** Lowest price among sizes that are in stock, or null when nothing can be bought. */
 export function fromPricePaise(product: Pick<Product, "sizes">): number | null {
@@ -28,6 +31,7 @@ export function SpiceLevel({ level }: { level: number }) {
 
 export function ProductCard({ product }: { product: Product }) {
   const from = fromPricePaise(product);
+  const size = pickSize(product.sizes, undefined);
   const href = `/shop/${product.categorySlug}/${product.slug}`;
   return (
     <li className="flex flex-col">
@@ -53,19 +57,23 @@ export function ProductCard({ product }: { product: Product }) {
       <p className="mb-4 mt-1 text-small">
         <SpiceLevel level={product.spiceLevel} />
       </p>
-      {from === null ? (
+      {from === null || !size || size.stock <= 0 ? (
         <span className="mt-auto flex min-h-11 items-center justify-center rounded-pill border-[1.5px] border-rule bg-blush px-3 font-semibold text-muted">
           Sold out
         </span>
       ) : (
-        <Link
-          href={href}
-          prefetch={false}
-          aria-label={`Add to cart, ${product.name}`}
-          className="mt-auto flex min-h-11 items-center justify-center rounded-pill border-[1.5px] border-plum px-3 font-semibold hover:bg-plum hover:text-white"
-        >
-          Add to cart
-        </Link>
+        <div className="mt-auto">
+          <AddToCart
+            sizeId={size.id}
+            productName={product.name}
+            sizeLabel={size.label}
+            pricePaise={size.pricePaise}
+            packArt={product.packArt}
+            maxQty={Math.min(MAX_QTY, size.stock)}
+            next={`${href}?size=${size.id}`}
+            variant="card"
+          />
+        </div>
       )}
     </li>
   );

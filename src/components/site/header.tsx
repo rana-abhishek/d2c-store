@@ -5,6 +5,7 @@ import { Icon } from "./icons";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
 import { mainNav } from "./nav";
+import { useCartCount } from "./use-cart-count";
 import { useLoggedIn } from "./use-logged-in";
 
 function AccountLink({ className }: { className: string }) {
@@ -15,6 +16,20 @@ function AccountLink({ className }: { className: string }) {
       <span className="hidden xl:inline" aria-hidden="true">
         {label}
       </span>
+    </Link>
+  );
+}
+
+function CartLink({ className }: { className: string }) {
+  const count = useCartCount();
+  return (
+    <Link href="/cart" prefetch={false} className={`${className} relative`} aria-label={count > 0 ? `Cart, ${count} ${count === 1 ? "item" : "items"}` : "Cart"}>
+      <Icon name="cart" />
+      {count > 0 ? (
+        <span aria-hidden="true" className="absolute right-0 top-0.5 grid min-w-5 place-items-center rounded-full bg-saffron px-1 text-[0.75rem] font-semibold leading-5 text-plum">
+          {count}
+        </span>
+      ) : null}
     </Link>
   );
 }
@@ -55,9 +70,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
           </button>
         </form>
         <AccountLink className={iconLink} />
-        <Link href="/cart" prefetch={false} className={iconLink} aria-label="Cart">
-          <Icon name="cart" />
-        </Link>
+        <CartLink className={iconLink} />
         <MobileMenu />
       </div>
     </header>
