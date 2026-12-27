@@ -45,8 +45,9 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 ### Built
 - **Page shell:** demo banner, header with category links, phone menu, footer, skip link, 44px tap targets. Fonts: Tiro Devanagari Hindi and Hind.
 - **Information pages** (static): our kitchen, ingredients, delivery, returns, storage guide, contact, privacy, terms, plus the not-found and error pages. Photos on our kitchen and ingredients are CC0, credited on the pages and in `public/info/credits.json`.
-- **Home page** (`/`): dark hero with the header over it, category tiles with Hindi names, a featured product row (same product card as the shop), a gift box band linking to `/gift-box` (not built yet, gives a 404 until stage 3) and a story band linking to `/our-kitchen`. Hero photo is a free-licence image with credits in `public/home/credits.json`.
+- **Home page** (`/`): dark hero with the header over it, category tiles with Hindi names, a featured product row (same product card as the shop), a gift box band linking to `/gift-box`  and a story band linking to `/our-kitchen`. Hero photo is a free-licence image with credits in `public/home/credits.json`.
 - **Product page** (`/shop/[category]/[product]`): photo or drawn pack art, short line, spice level in text, size picker (`?size=`, works without JavaScript; each size shows its own price and an out-of-stock size is disabled and labelled), description, ingredients, allergens, shelf life, storage and Product JSON-LD. "Add to cart" is a focusable button that looks disabled, with a note that the cart is not open yet. An unknown or hidden product, or one under the wrong category, gives a 404.
+- **Gift box builder** (`/gift-box`): box sizes come from the `gift_boxes` setting. Pickles and chutneys only; each jar is the product's smallest in-stock size. The draft lives in the URL (`?box=box-4&jar=12&jar=15&note=...`), so it works without JavaScript (GET form buttons redirect to the clean URL) and updates in place with JavaScript. Finishing needs a login (logged out, the button goes to `/login?next=…` with the selection kept), re-checks the box on the server and writes the box, its jars and one cart line in one transaction, then goes to `/cart` (404 until the cart page is merged).
 - **`robots.txt`** disallows everything, and pages carry `noindex`.
 - **Database schema** for the whole store (16 tables, see [diagrams](#data-model)).
 - **Sample catalogue:** 4 categories, 10 products with sizes and prices in paise, settings (delivery fee, free delivery limit, gift box sizes, PIN-code delivery zones) and 3 discount codes.
@@ -56,7 +57,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - `/search?q=`: search results, or a "nothing found" page with links to the categories.
   - Filters: category (not on category pages), spice level 0 to 3, and a price range in whole rupees. They live in the URL (`?category=&spice=&min=&max=`) as a plain GET form, so they work without JavaScript and links can be shared. On phones they open in a sheet. Every value is validated and clamped on the server (`src/lib/filters.ts`).
   - Product cards show the lowest in-stock "from" price, spice level as icons and text, and a sold-out state. "Add to cart" links to the product page for now; the cart is not wired yet. Product links go to `/shop/[category]/[product]`.
-- **PIN-code delivery dates:** a delivery note on each product page and a "When will it arrive?" band on the home page. The date counts working days (no Sundays) in India time from the zone in the `pin_zones` setting, and the PIN is remembered in a `kl_pin` cookie for 90 days. Settings readers are in `src/server/settings.ts` (read on every request, bad data falls back to the seed values). Gift box rules are in `src/lib/gift-box.ts` (no page yet).
+- **PIN-code delivery dates:** a delivery note on each product page and a "When will it arrive?" band on the home page. The date counts working days (no Sundays) in India time from the zone in the `pin_zones` setting, and the PIN is remembered in a `kl_pin` cookie for 90 days. Settings readers are in `src/server/settings.ts` (read on every request, bad data falls back to the seed values). Gift box rules are in `src/lib/gift-box.ts`.
 - **Catalogue read module** (`src/server/catalog.ts`): list categories, list products with filters (category, spice level, price range, search) and get a product by slug. It only returns published products in visible categories.
 
 - **Shopper accounts** (server actions, work without JavaScript):
@@ -69,7 +70,6 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
-- Gift box builder
 - Login shown in a panel at "Add to cart"
 - Cart, discount codes, free delivery bar
 - Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
