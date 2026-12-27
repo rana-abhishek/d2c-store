@@ -78,6 +78,11 @@ async function placeInTx(tx: Sql, req: OrderRequest, paymentRef: string, orderNu
       : { ok: false, reason: "token", message: TOKEN_GONE };
   }
 
+  // Lock the cart lines, so a quantity change or removal in another tab waits until we are done (the shopper row lock
+  // above already makes a new line wait, because the line's foreign key needs that row). The order, the stock and the
+  // clean-up at the end all come from these lines.
+  const snapshot = (await tx`select id::text as id, gift_box_id::text as box_id from cart_lines where shopper_id = ${shopperId} order by id for update`) as unknown as { id: string; box_id: string | null }[];
+
   // Units needed per size: plain lines plus the jars in each gift box.
   const needs = await tx`
     select size_id::text as size_id, sum(q)::int as need from (
@@ -143,8 +148,10 @@ async function placeInTx(tx: Sql, req: OrderRequest, paymentRef: string, orderNu
     }
   }
 
-  await tx`delete from cart_lines where shopper_id = ${shopperId}`;
-  await tx`delete from gift_boxes where shopper_id = ${shopperId}`;
+  const lineIds = snapshot.map((l) => l.id);
+  const boxIds = snapshot.flatMap((l) => (l.box_id ? [l.box_id] : []));
+  if (lineIds.length) await tx`delete from cart_lines where id in ${tx(lineIds)}`;
+  if (boxIds.length) await tx`delete from gift_boxes where id in ${tx(boxIds)}`;
   await tx`update shoppers set cart_discount_code = null where id = ${shopperId}`;
   return { ok: true, orderNumber, duplicate: false };
 }

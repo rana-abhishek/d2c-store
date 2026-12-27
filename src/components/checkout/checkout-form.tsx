@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { checkoutAction } from "@/app/checkout/actions";
 import { ErrorBox, ErrorSummary, Field } from "@/components/account/field";
 import { formatPaise } from "@/lib/money";
@@ -11,14 +11,14 @@ import type { CheckoutState } from "./state";
 
 export type AddressChoice = { id: string; lines: string[]; arrives: string | null; problem: string | null };
 
-const box = "mt-4 rounded-xl border-[1.5px] border-rule bg-blush px-5 py-4";
+const box = "mt-4 rounded-xl border-[1.5px] border-saffron bg-[#FDF0CF] px-5 py-4";
 const radio = "peer size-6 accent-plum";
 const row = "grid grid-cols-[auto_1fr] items-center gap-x-3 border-b border-rule py-1";
 const choose = "flex min-h-11 items-center font-semibold";
 
 function TestValue({ value, note, method, fields }: { value: string; note: string; method: string; fields: Record<string, string> }) {
   return (
-    <li className="mt-2 flex items-center justify-between gap-3 rounded-lg bg-white px-4 py-2">
+    <li className="mt-3 flex items-center justify-between gap-3 border-t border-[#EBCB84] pt-3">
       <span>
         <b className="font-semibold">{value}</b>
         <br />
@@ -42,17 +42,24 @@ export function CheckoutForm({
   const addressId = v.addressId || defaultAddressId;
   const method: PaymentMethod = v.method ?? "upi";
   const pay = `${state.declined ? "Try again, pay" : "Pay"} ${formatPaise(totalPaise)}`;
+  const alertRef = useRef<HTMLDivElement>(null);
+  // After a submit that came back with a problem, move focus to the message so it is read and keyboard users start there.
+  useEffect(() => {
+    if (state.error || state.declined || Object.keys(state.fieldErrors ?? {}).length) alertRef.current?.focus();
+  }, [state]);
   const nv = (k: string) => (addressId === "new" ? v[k] : undefined);
 
   return (
     <form action={action} noValidate className="mt-6 grid items-start gap-8 lg:mt-10 lg:grid-cols-[1fr_26.25rem] lg:gap-[4.5rem]">
       <input type="hidden" name="checkoutToken" value={state.token} />
       <div>
+        <div ref={alertRef} tabIndex={-1} className="outline-none">
         {state.declined ? (
           <ErrorBox title="Payment declined">You have not been charged and your cart is safe. Try again or choose another way to pay.</ErrorBox>
         ) : null}
         {state.error ? <ErrorBox>{state.error}</ErrorBox> : null}
         <ErrorSummary errors={e} />
+        </div>
 
         <fieldset className="mt-6">
           <legend className="text-h3">Delivery address</legend>
@@ -94,7 +101,18 @@ export function CheckoutForm({
 
         <fieldset className="mt-10">
           <legend className="text-h3">Payment</legend>
-          <p className="mt-2 text-muted">No money moves in this demo. Never enter a real card or UPI ID.</p>
+          <div className={box}>
+            <p className="text-[1.1875rem] font-semibold">Demo payment: use one of these test values</p>
+            <p>No money moves. Never enter a real card or UPI ID. Any other value will be refused.</p>
+            <ul>
+              <TestValue value={TEST_UPI.success} note="UPI: payment goes through" method="upi" fields={{ upiId: TEST_UPI.success }} />
+              <TestValue value={TEST_UPI.fail} note="UPI: payment is declined" method="upi" fields={{ upiId: TEST_UPI.fail }} />
+              <TestValue value={TEST_CARD.success} note="Card: payment goes through (any future expiry, any 3 digit CVV)" method="card" fields={{ cardNumber: TEST_CARD.success, expiry: futureExpiry(), cvv: "123" }} />
+              <TestValue value={TEST_CARD.fail} note="Card: payment is declined" method="card" fields={{ cardNumber: TEST_CARD.fail, expiry: futureExpiry(), cvv: "123" }} />
+              <TestValue value="Demo Bank (succeeds)" note="Netbanking: payment goes through" method="netbanking" fields={{ bank: "demo-ok" }} />
+              <TestValue value="Demo Bank (declines)" note="Netbanking: payment is declined" method="netbanking" fields={{ bank: "demo-fail" }} />
+            </ul>
+          </div>
           {e.method ? <p className="mt-2 font-medium text-[#7D1710]">{e.method}</p> : null}
           <div className="mt-3">
             {PAYMENT_METHODS.map((m) => (
@@ -106,27 +124,11 @@ export function CheckoutForm({
                 <div className="col-span-2 hidden pb-4 peer-checked:block">
                   {m === "upi" ? (
                     <>
-                      <div className={box}>
-                        <p className="text-[1.1875rem] font-semibold">Demo payment: use one of these test values</p>
-                        <p>No money moves. Any other value will be refused.</p>
-                        <ul>
-                          <TestValue value={TEST_UPI.success} note="Payment goes through" method="upi" fields={{ upiId: TEST_UPI.success }} />
-                          <TestValue value={TEST_UPI.fail} note="Payment is declined" method="upi" fields={{ upiId: TEST_UPI.fail }} />
-                        </ul>
-                      </div>
                       <Field label="UPI ID" name="upiId" autoComplete="off" spellCheck={false} maxLength={100} error={e.upiId} />
                     </>
                   ) : null}
                   {m === "card" ? (
                     <>
-                      <div className={box}>
-                        <p className="text-[1.1875rem] font-semibold">Demo payment: use one of these test cards</p>
-                        <p>No money moves. Never enter a real card. Any future expiry and any 3 digit CVV.</p>
-                        <ul>
-                          <TestValue value={TEST_CARD.success} note="Payment goes through" method="card" fields={{ cardNumber: TEST_CARD.success, expiry: futureExpiry(), cvv: "123" }} />
-                          <TestValue value={TEST_CARD.fail} note="Payment is declined" method="card" fields={{ cardNumber: TEST_CARD.fail, expiry: futureExpiry(), cvv: "123" }} />
-                        </ul>
-                      </div>
                       <Field label="Card number" name="cardNumber" inputMode="numeric" autoComplete="off" maxLength={23} error={e.cardNumber} />
                       <div className="grid gap-x-4 sm:grid-cols-2">
                         <Field label="Expiry (MM / YY)" name="expiry" autoComplete="off" maxLength={7} error={e.expiry} />

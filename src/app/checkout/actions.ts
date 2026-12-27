@@ -13,7 +13,10 @@ import type { OrderRequest } from "@/server/orders/types";
 import { isPaymentMethod, PAYMENT_DELAY_MS, simulatePayment, type PaymentInput } from "@/server/payment";
 import { getPinZones } from "@/server/settings";
 
-const text = (form: FormData, k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string).slice(0, 60) : "");
+const text = (form: FormData, k: string) => {
+  const v = form.get(k);
+  return typeof v === "string" ? v.slice(0, 60) : "";
+};
 
 export async function checkoutAction(prev: CheckoutState, form: FormData): Promise<CheckoutState> {
   const shopper = await getShopper();

@@ -1,6 +1,6 @@
 import type { Sql } from "postgres";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { addToCart } from "../src/server/cart";
+import { addToCart, setLineQty } from "../src/server/cart";
 import { saveCode } from "../src/server/discount";
 import { createShopper } from "../src/server/auth/shoppers";
 import { findByToken, getPlacedOrder, placeOrder, recordDeclined } from "../src/server/orders/place";
@@ -180,6 +180,35 @@ describe("placeOrder", () => {
 
   it("an empty cart is refused", async () => {
     expect(await placeOrder(req(me), "SIM-UPI-AAAA", sql)).toMatchObject({ ok: false, reason: "empty" });
+  });
+});
+
+describe("cart changes while an order is placed", () => {
+  it("a quantity change or new line made while the order is placed waits; stock taken equals what the order records", async () => {
+    const [a, b] = await sizes(2);
+    await setSize(a!, 5);
+    await setSize(b!, 5);
+    await addToCart(me, a!, "1", sql);
+    const [line] = await sql`select id::text as id from cart_lines where shopper_id = ${me}`;
+    let placing: Promise<unknown> = Promise.resolve();
+    let edits: Promise<unknown> = Promise.resolve();
+    // Hold the size row so the order is stuck after it has locked the cart.
+    await sql.begin(async (tx) => {
+      await tx`select id from product_sizes where id = ${a!} for update`;
+      placing = placeOrder(req(me), "SIM-UPI-AAAA", sql);
+      await new Promise((r) => setTimeout(r, 400));
+      edits = Promise.all([setLineQty(me, line!.id, "3", sql), addToCart(me, b!, "2", sql)]);
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    expect(await placing).toMatchObject({ ok: true });
+    await edits;
+    const items = await sql`select size_id::text as size_id, qty from order_items`;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ size_id: a, qty: 1 });
+    expect(await stockOf(a!)).toBe(4);
+    expect(await stockOf(b!)).toBe(5);
+    // The late line is a fresh cart line for a later order: not sold, not lost.
+    expect(await cartRows(me)).toBe(1);
   });
 });
 
