@@ -25,7 +25,7 @@ export function CodeForm({ initial, editing }: { initial: Record<string, string>
       <Field label="Code" name="code" required maxLength={40} defaultValue={editing ?? v("code")} readOnly={!!editing} error={e.code} hint="Saved in capital letters. Shoppers type it at checkout." autoCapitalize="characters" />
       <div className="mt-5">
         <label htmlFor="f-kind" className="mb-1.5 block font-medium">Type</label>
-        <select id="f-kind" name="kind" defaultValue={v("kind") || "percent"} className={sel} aria-describedby={e.kind ? "f-kind-error" : undefined}>
+        <select key={v("kind") || "percent"} id="f-kind" name="kind" defaultValue={v("kind") || "percent"} className={sel} aria-describedby={e.kind ? "f-kind-error" : undefined}>
           <option value="percent">Percent off</option>
           <option value="flat">Flat amount off (₹)</option>
         </select>
