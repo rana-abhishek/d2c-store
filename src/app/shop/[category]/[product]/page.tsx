@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/cart/add-to-cart";
 import { PinCheck } from "@/components/product/pin-check";
 import { PackArt } from "@/components/product/pack-art";
 import { pickSize } from "@/components/product/pick-size";
@@ -9,6 +10,7 @@ import { SizePicker } from "@/components/product/size-picker";
 import { SpiceLevel } from "@/components/product/product-card";
 import { productJsonLd, safeJson } from "@/components/product/json-ld";
 import { formatPaise } from "@/lib/money";
+import { MAX_QTY } from "@/lib/cart";
 import { absoluteUrl } from "@/lib/site-url";
 import { SPICE_LABELS, type RawParams } from "@/lib/filters";
 import { getProductBySlug } from "@/server/catalog";
@@ -78,18 +80,28 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </>
           ) : null}
           <div className="mt-6">
-            {/* Cart arrives in stage 3: focusable but inert, with the reason in the text. */}
-            <button
-              type="button"
-              aria-disabled="true"
-              aria-describedby="cart-note"
-              className="flex min-h-12 w-full cursor-not-allowed items-center justify-center rounded-pill bg-saffron px-8 font-semibold text-plum opacity-60"
-            >
-              {soldOut ? "Sold out" : "Add to cart"}
-            </button>
-            <p id="cart-note" className="mt-3 rounded-lg bg-blush px-5 py-4 text-small">
-              {soldOut ? "This size is sold out. Try another size." : "The cart is not open yet, so nothing can be added for now."}
-            </p>
+            {size && !soldOut ? (
+              <AddToCart
+                key={size.id}
+                sizeId={size.id}
+                productName={product.name}
+                sizeLabel={size.label}
+                pricePaise={size.pricePaise}
+                packArt={product.packArt}
+                maxQty={Math.min(MAX_QTY, size.stock)}
+                next={`${basePath}?size=${size.id}`}
+                variant="page"
+              />
+            ) : (
+              <>
+                <span
+                  className="flex min-h-12 w-full items-center justify-center rounded-pill bg-saffron px-8 font-semibold text-plum opacity-60"
+                >
+                  Sold out
+                </span>
+                <p className="mt-3 rounded-lg bg-blush px-5 py-4 text-small">This size is sold out. Try another size.</p>
+              </>
+            )}
           </div>
           <PinCheck />
           <p className="mt-8">{product.description}</p>

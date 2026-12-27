@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
 import { categories } from "./nav";
+import { useCartCount } from "./use-cart-count";
 import { useLoggedIn } from "./use-logged-in";
 
 const rowLink = "block border-b border-rule px-gutter py-[1.125rem] font-display text-[1.75rem] leading-tight";
@@ -18,7 +19,12 @@ export function MobileMenu() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const loggedIn = useLoggedIn();
-  const links = [loggedIn ? { name: "Account", href: "/account" } : { name: "Log in", href: "/login" }, ...extraLinks];
+  const count = useCartCount();
+  const links = [
+    { name: count > 0 ? `Cart (${count})` : "Cart", href: "/cart" },
+    loggedIn ? { name: "Account", href: "/account" } : { name: "Log in", href: "/login" },
+    ...extraLinks,
+  ];
 
   // <dialog>.showModal() traps focus, makes the page inert, handles Escape and restores focus.
   useEffect(() => {
