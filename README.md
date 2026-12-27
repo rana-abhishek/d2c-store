@@ -256,7 +256,7 @@ Before handing off a change, run `npx next typegen`, `npx tsc --noEmit`, `npm ru
 
 ## Admin: products, photos and categories
 - **Products** (`/admin/products`): search and filter by status; add and edit every field and the sizes (price is typed in rupees and stored as paise; negative prices or stock are refused on the server). A new product is a draft. **Publish** puts it on the store, **Hide** takes it off, **Delete** removes it, or archives it when it appears in any order so orders stay readable. Slugs are made on the server and are unique; they do not change when a name is edited.
-- **Photos:** admins only, uploaded to Vercel Blob (`@vercel/blob`, `BLOB_READ_WRITE_TOKEN`). The file is checked by its first bytes, not its name or claimed type: JPEG, PNG or WebP only (no SVG), up to 4 MB, stored under a random name. Without the token the form shows "upload not set up" and nothing crashes.
+- **Photos:** admins only, uploaded to Vercel Blob (`@vercel/blob`, `BLOB_READ_WRITE_TOKEN`). The file is checked by its first bytes, not its name or claimed type: JPEG, PNG or WebP only (no SVG), up to 4 MB, stored under a random name. Without the token the form shows "upload not set up" and nothing crashes. If the save fails after an upload, the new file is deleted. "Remove this photo" only detaches it; the old file stays in the Blob store (fine for the demo).
 - **Categories** (`/admin/categories`): add, rename, reorder, turn off (hides its products from the store at once; the confirm says how many) and archive.
 - **Live without a deploy:** every write calls `revalidatePath("/", "layout")`, and the store reads the catalogue from the database on each request, so changes show straight away.
 - Every page and action calls `requireAdmin()` on the server.

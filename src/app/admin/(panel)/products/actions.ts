@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/components/account/state";
 import { requireAdmin } from "@/server/admin/guard";
 import { deleteProduct, parseProductForm, saveProduct, setProductStatus } from "@/server/admin/products";
-import { uploadPhoto } from "@/server/admin/upload";
+import { deletePhoto, uploadPhoto } from "@/server/admin/upload";
 
 /** Store pages read the catalog on request, so one call after each write puts the change live with no deploy. */
 const goLive = () => revalidatePath("/", "layout");
@@ -23,7 +23,10 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
     photoUrl = up.url;
   } else if (form.get("removePhoto") === "1") photoUrl = null;
   const saved = await saveProduct(parsed.value, { id: id ?? undefined, photoUrl });
-  if (!saved.ok) return { error: saved.errors.form ?? "Fix the marked fields and save again.", fieldErrors: saved.errors, values: keep };
+  if (!saved.ok) {
+    if (typeof photoUrl === "string") await deletePhoto(photoUrl); // nothing points at the new file, so do not leave it behind
+    return { error: saved.errors.form ?? "Fix the marked fields and save again.", fieldErrors: saved.errors, values: keep };
+  }
   goLive();
   revalidatePath("/admin/products");
   if (!id) redirect(`/admin/products/${saved.id}?created=1`);
@@ -32,6 +35,7 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
 
 export async function productStatusAction(id: string, to: "draft" | "published" | "hidden"): Promise<FormState> {
   await requireAdmin();
+  if (to !== "draft" && to !== "published" && to !== "hidden") return { error: "That status is not allowed." };
   const r = await setProductStatus(id, to);
   if (!r.ok) return { error: r.error };
   goLive();

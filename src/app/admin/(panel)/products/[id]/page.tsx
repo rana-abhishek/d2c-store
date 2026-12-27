@@ -35,7 +35,7 @@ export default async function EditProductPage({ params, searchParams }: { params
           <ConfirmAction danger label="Delete" title="Delete this product?" message="If it is in any past order it is archived instead, so orders stay readable. Otherwise it is removed for good." confirmLabel="Delete" action={deleteProductAction.bind(null, product.id)} />
         ) : null}
       </div>
-      <ProductForm product={product} categories={categories} action={saveProductAction.bind(null, product.id)} uploadReady={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
+      <ProductForm key={product.sizes.map((s) => s.id).join(",")} product={product} categories={categories} action={saveProductAction.bind(null, product.id)} uploadReady={Boolean(process.env.BLOB_READ_WRITE_TOKEN)} />
     </>
   );
 }

@@ -109,6 +109,8 @@ export async function saveProduct(input: ProductInput, opts: { id?: string; phot
               ${input.allergens}, ${input.shelfLife}, ${input.storage}, ${input.spiceLevel}, ${opts.photoUrl ?? null}) returning id`;
           id = String(row!.id);
         }
+        // Known limit: swapping the labels of two existing sizes in one save trips the unique (product_id, label)
+        // check part-way through, so it reports "same label" although the final labels differ. Do it in two saves.
         // Sizes that exist are updated in place (orders point at them). Sizes are never deleted here; untick "on sale" instead.
         let sort = 0;
         for (const s of input.sizes) {
@@ -146,8 +148,8 @@ export async function setProductStatus(id: string, to: Exclude<ProductStatus, "a
     const [ok] = await sql`select 1 from product_sizes where product_id = ${id} and active limit 1`;
     if (!ok) return { ok: false, error: "Add at least one size that is on sale before publishing." };
   }
-  const rows = await sql`update products set status = ${to}, updated_at = now() where id = ${id} returning id`;
-  return rows.length ? { ok: true } : { ok: false, error: "That product no longer exists." };
+  const rows = await sql`update products set status = ${to}, updated_at = now() where id = ${id} and (status <> 'archived' or ${to} = 'draft') returning id`;
+  return rows.length ? { ok: true } : { ok: false, error: "That product no longer exists, or it is archived and can only go back to draft." };
 }
 
 /** A product that is in any order (or a saved gift box) is archived so orders stay readable. Otherwise it is deleted. */

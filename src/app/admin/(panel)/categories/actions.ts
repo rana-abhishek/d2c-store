@@ -25,6 +25,7 @@ export async function saveCategoryAction(id: string | null, _prev: FormState, fo
 
 export async function categoryStatusAction(id: string, to: CategoryStatus): Promise<FormState> {
   await requireAdmin();
+  if (to !== "visible" && to !== "hidden" && to !== "archived") return { error: "That status is not allowed." };
   const r = await setCategoryStatus(id, to);
   if (!r.ok) return { error: "That category no longer exists." };
   goLive();
@@ -33,6 +34,7 @@ export async function categoryStatusAction(id: string, to: CategoryStatus): Prom
 
 export async function moveCategoryAction(id: string, dir: "up" | "down"): Promise<FormState> {
   await requireAdmin();
+  if (dir !== "up" && dir !== "down") return { error: "That direction is not allowed." };
   await moveCategory(id, dir);
   goLive();
   return {};

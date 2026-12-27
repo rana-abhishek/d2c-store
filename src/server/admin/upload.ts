@@ -36,6 +36,17 @@ const blobPut: Put = async (path, body, opts) => {
   return { url: r.url };
 };
 
+/** Best effort: removes a blob we just stored when the save that was meant to use it failed. */
+export async function deletePhoto(url: string): Promise<void> {
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return;
+  try {
+    const { del } = await import("@vercel/blob");
+    await del(url);
+  } catch {
+    // An orphan blob is harmless; never fail the admin's request over it.
+  }
+}
+
 /** Checks the file, then stores it under a random name. The caller must already have called requireAdmin(). */
 export async function uploadPhoto(file: File, put: Put = blobPut, token = process.env.BLOB_READ_WRITE_TOKEN): Promise<{ ok: true; url: string } | { ok: false; error: string }> {
   const checked = await checkPhoto(file);

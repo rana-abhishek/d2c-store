@@ -141,6 +141,27 @@ describe("product lifecycle and store visibility", () => {
     expect(await listAdminProducts({ q: "hot" }, sql)).toHaveLength(1);
   });
 
+  it("a second save after adding a size keeps one row and no error", async () => {
+    const r = await saveProduct(await base(), {}, sql);
+    if (!r.ok) throw new Error("setup");
+    const p = (await getAdminProduct(r.id, sql))!;
+    const first = await saveProduct({ ...p, sizes: [...p.sizes, { label: "500 g", grams: 500, pricePaise: 50000, stock: 3, active: true }] }, { id: r.id }, sql);
+    expect(first.ok).toBe(true);
+    // The form is remounted with fresh data, so the second save sends the new size with its id.
+    const q = (await getAdminProduct(r.id, sql))!;
+    expect(await saveProduct({ ...q, name: "Renamed" }, { id: r.id }, sql)).toEqual({ ok: true, id: r.id });
+    expect((await getAdminProduct(r.id, sql))!.sizes.filter((s) => s.label === "500 g")).toHaveLength(1);
+  });
+
+  it("an archived product can only go back to draft", async () => {
+    const r = await saveProduct(await base(), {}, sql);
+    if (!r.ok) throw new Error("setup");
+    await sql`update products set status = 'archived' where id = ${r.id}`;
+    expect((await setProductStatus(r.id, "published", sql)).ok).toBe(false);
+    expect((await setProductStatus(r.id, "hidden", sql)).ok).toBe(false);
+    expect((await setProductStatus(r.id, "draft", sql)).ok).toBe(true);
+  });
+
   it("rejects a size id that belongs to another product", async () => {
     const a = await saveProduct(await base(), {}, sql);
     const b = await saveProduct(await base({ name: "Other" }), {}, sql);
