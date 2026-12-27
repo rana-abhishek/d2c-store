@@ -84,6 +84,18 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - **Declined** payments are recorded as `payment_failed` (no stock change, cart kept, never reserved) and checkout shows the red "Payment declined" box and "Try again, pay ₹…". The form carries a `checkout_token` (uuid); the same token returns the first order, and a declined token cannot later place an order (a new one is issued).
   - **Order placed** (`/checkout/placed/KL-123456`, only for the owning shopper) shows the order number, items, total, delivery date and a "Track this order" link to `/orders/<number>`.
 
+- **Admin** (private, no link from the store, blocked from search engines, never cached):
+  - **Login** `/admin/login`: email and password, rate limited to 8 tries per 15 minutes per IP and per email. A wrong email, a wrong password and a deactivated admin get the same message.
+  - **Sessions** (`src/server/admin/session.ts`): own cookie `kl_admin` (httpOnly, SameSite=Lax, Secure in production, path `/admin`, 12 hours) and own table `admin_sessions`; only an HMAC of the token is stored. Every request joins `admins` and requires `active = true`, so a deactivated or deleted admin is locked out at once. A shopper session cannot open the admin.
+  - **Guards** (`src/server/admin/guard.ts`): `requireAdmin()` (not logged in goes to `/admin/login`) and `requireOwner()` (an admin gets "not found"). Call one at the top of every admin page and server action.
+  - **Layout**: sidebar (a Menu button on phones) with Overview, Orders, Products, Categories, Discount codes, and, for the owner only, Team and Settings; log out. The shop's header and footer are hidden on `/admin`.
+  - **Overview** `/admin`: sales today and in the last 7 days (placed or later, India time), order counts by status, orders to pack, sizes with 10 or fewer left. Read only.
+  - **Create the first owner** (never from a page). With `DATABASE_URL` pointing at the live database:
+    1. `source ~/.nvm/nvm.sh && nvm use && npm ci`
+    2. `DATABASE_URL='<database url>' npm run create-owner`
+    3. Type the email and name; type the password twice (it is not shown and never logged; at least 10 characters).
+    4. Log in at `/admin/login`. The script refuses when an owner exists; add `-- --force-add` (`npm run create-owner -- --force-add`) to add another owner.
+
 ### Planned
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
@@ -92,8 +104,7 @@ Not built yet. Links in the header and footer to pages not listed under Built do
 - Find an order by order number and phone
 
 **Admin** (private, invite-only, no link from the store)
-- Login, owner and admin roles
-- Products, photos, categories, discount codes and orders
+- Products, photos, categories, discount codes and orders (the sidebar links to these 404 until they are built)
 - Owner manages admins and can restore the original store
 
 The full list and the reasons are in [docs/decisions.md](docs/decisions.md) and the design brief.
@@ -106,6 +117,7 @@ design/                    Drawings as code for the Figma designs, and photo cre
 docs/                      decisions.md and the design brief
 scripts/
   migrate.mts              Applies migrations (npm run db:migrate)
+  create-owner.mts         Creates the first admin owner (npm run create-owner)
   gen-seed-sql.mts         Regenerates 003_seed_catalog.sql from the seed data
 src/app/                   Pages: layout, home, robots, shop, shop/[category], shop/[category]/[product], search
 src/components/site/       Shell: banner, header, mobile menu, footer, logo, nav links

@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "db:migrate": "tsx scripts/migrate.mts",
+    "create-owner": "tsx scripts/create-owner.mts",
     "typegen": "next typegen"
   },
   "dependencies": {
