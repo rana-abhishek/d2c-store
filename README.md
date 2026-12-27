@@ -110,7 +110,7 @@ Admin sessions use their own `kl_admin` cookie (path `/admin`, 12 hours) and `ad
 source ~/.nvm/nvm.sh && nvm use   # Node 22.17.0
 npm ci
 cp .env.example .env.local        # fill in DATABASE_URL and the other names listed below
-npm run db:migrate                # applies db/migrations/ to MIGRATION_DATABASE_URL
+npm run db:migrate                # reads .env.local, applies db/migrations/ to MIGRATION_DATABASE_URL
 npm run dev
 ```
 
@@ -127,9 +127,9 @@ npm run dev
 | `npx tsx scripts/gen-seed-sql.mts` | Rewrites `db/migrations/003_seed_catalog.sql` from `src/server/seed/catalog.ts` |
 
 ## Create the first owner
-The first owner is made from a script, never from a page. With `DATABASE_URL` pointing at the database:
+The first owner is made from a script, never from a page. With `DATABASE_URL` (or `MIGRATION_DATABASE_URL`) set in `.env.local`, or exported in your shell:
 1. `source ~/.nvm/nvm.sh && nvm use && npm ci`
-2. `DATABASE_URL='<database url>' npm run create-owner`
+2. `npm run create-owner` (both scripts read `.env.local` when it exists; a variable already exported in your shell wins)
 3. Type the email and name, then type the password twice at the prompt. It is not shown, never logged, needs at least 10 characters, and must never be put in a file, task, PR or log.
 4. Log in at `/admin/login`.
 

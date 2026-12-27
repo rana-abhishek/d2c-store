@@ -12,8 +12,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "db:migrate": "tsx scripts/migrate.mts",
-    "create-owner": "tsx scripts/create-owner.mts",
+    "db:migrate": "tsx --env-file-if-exists=.env.local scripts/migrate.mts",
+    "create-owner": "tsx --env-file-if-exists=.env.local scripts/create-owner.mts",
     "typegen": "next typegen"
   },
   "dependencies": {
@@ -27,8 +27,8 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.4",
+    "@types/node": "26.6.12",
+    "@types/react": "19.3.4",
     "@types/react-dom": "^19.3.0",
     "embedded-postgres": "^19.0.0-beta.20",
     "eslint": "^9.39.5",
@@ -36,7 +36,7 @@
     "postcss": "^8.5.35",
     "tailwindcss": "^4.3.5",
     "tsx": "^4.23.16",
-    "typescript": "^6.0.3",
+    "typescript": "6.0.3",
     "vitest": "^5.1.2"
   }
 }

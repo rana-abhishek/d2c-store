@@ -10,6 +10,13 @@ export const TOKEN_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-
 const TOKEN_GONE = "This checkout page has expired. Please check your details and try again.";
 const MAX_NUMBER_TRIES = 6;
 
+/** Thrown inside the transaction so a refusal after stock or code use was taken undoes those writes. */
+class Refused extends Error {
+  constructor(readonly result: Extract<PlaceResult, { ok: false }>) {
+    super(result.message);
+  }
+}
+
 const newOrderNumber = () => `KL-${String(randomInt(0, 1_000_000)).padStart(6, "0")}`;
 
 type PgError = { code?: string; constraint_name?: string };
@@ -57,6 +64,7 @@ export async function placeOrder(req: OrderRequest, paymentRef: string, sql: Sql
   try {
     return await withOrderNumber((orderNumber) => sql.begin((tx) => placeInTx(tx as unknown as Sql, req, paymentRef, orderNumber)));
   } catch (e) {
+    if (e instanceof Refused) return e.result;
     // Two submits of the same form at the same moment: the second hits the unique token, so hand back the first order.
     if (clash(e, "orders_checkout_token_key")) {
       const first = await findByToken(req.shopperId, req.checkoutToken, sql);
@@ -105,12 +113,12 @@ async function placeInTx(tx: Sql, req: OrderRequest, paymentRef: string, orderNu
 
   for (const n of needs) {
     const rows = await tx`update product_sizes set stock = stock - ${n.need} where id = ${n.size_id} and stock >= ${n.need} returning id`;
-    if (rows.length === 0) return { ok: false, reason: "stock", message: "An item in your cart just sold out." };
+    if (rows.length === 0) throw new Refused({ ok: false, reason: "stock", message: "An item in your cart just sold out." });
   }
 
   if (cart.codeApplied && cart.code) {
     const used = await tx`update discount_codes set used_count = used_count + 1 where code = ${cart.code} and (max_uses is null or used_count < max_uses) returning code`;
-    if (used.length === 0) return { ok: false, reason: "code", message: `${cart.code} has just been used up. Remove it from your cart and try again.` };
+    if (used.length === 0) throw new Refused({ ok: false, reason: "code", message: `${cart.code} has just been used up. Remove it from your cart and try again.` });
   }
 
   const { ship } = req;
