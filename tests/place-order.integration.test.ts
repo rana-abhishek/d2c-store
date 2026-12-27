@@ -131,6 +131,49 @@ describe("placeOrder", () => {
     expect(Number((await sql`select used_count from discount_codes where code = 'ONE'`)[0]!.used_count)).toBe(1);
   });
 
+  it("single-use code race: one order, the loser's stock is returned, used_count is 1", async () => {
+    const [id] = await sizes(1);
+    await setSize(id!, 10);
+    await sql`insert into discount_codes (code, kind, value, max_uses) values ('RACE', 'flat', 1000, 1)`;
+    await addToCart(me, id!, "2", sql);
+    await addToCart(other, id!, "3", sql);
+    await saveCode(me, "RACE", sql);
+    await saveCode(other, "RACE", sql);
+    const results = await Promise.all([placeOrder(req(me), "SIM-UPI-AAAA", sql), placeOrder(req(other), "SIM-UPI-BBBB", sql)]);
+    expect(results.filter((r) => r.ok)).toHaveLength(1);
+    expect(results.find((r) => !r.ok)).toMatchObject({ ok: false, reason: "code" });
+    const winnerQty = results[0]!.ok ? 2 : 3;
+    expect(await stockOf(id!)).toBe(10 - winnerQty);
+    expect(Number((await sql`select used_count from discount_codes where code = 'RACE'`)[0]!.used_count)).toBe(1);
+    expect(Number((await sql`select count(*) as n from orders where status = 'placed'`)[0]!.n)).toBe(1);
+  });
+
+  it("a refusal after part of the stock was taken leaves all stock and code use as before", async () => {
+    const [a, b] = await sizes(2);
+    await setSize(a!, 5);
+    await setSize(b!, 5);
+    await sql`insert into discount_codes (code, kind, value, max_uses) values ('KEEP', 'flat', 1000, 5)`;
+    await addToCart(me, a!, "2", sql);
+    await addToCart(me, b!, "2", sql);
+    await saveCode(me, "KEEP", sql);
+    // Order is by id as text. A trigger that swallows the update of the later size makes it "run short" after the first was taken.
+    const [first, last] = [a!, b!].sort();
+    await sql.unsafe(`create function skip_last() returns trigger language plpgsql as $$ begin return null; end $$`);
+    await sql.unsafe(`create trigger skip_last before update on product_sizes for each row when (new.id::text = '${last}') execute function skip_last()`);
+    try {
+      const r = await placeOrder(req(me), "SIM-UPI-AAAA", sql);
+      expect(r).toMatchObject({ ok: false, reason: "stock" });
+      expect(await stockOf(first!)).toBe(5);
+      expect(await stockOf(last!)).toBe(5);
+      expect(Number((await sql`select used_count from discount_codes where code = 'KEEP'`)[0]!.used_count)).toBe(0);
+      expect(Number((await sql`select count(*) as n from orders`)[0]!.n)).toBe(0);
+      expect(await cartRows(me)).toBe(2);
+    } finally {
+      await sql.unsafe(`drop trigger skip_last on product_sizes`);
+      await sql.unsafe(`drop function skip_last()`);
+    }
+  });
+
   it("the same checkout token gives one order, even sent twice at once", async () => {
     const [id] = await sizes(1);
     await setSize(id!, 5);
