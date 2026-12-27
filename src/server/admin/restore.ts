@@ -22,10 +22,11 @@ export async function restoreOriginalStore(sql: Sql): Promise<void> {
     await tx`delete from settings where key not in ${list(Object.keys(settings))}`;
     await tx`delete from product_sizes where product_id in (select id from products where slug not in ${list(products.map((p) => p.slug))})`;
     await tx`delete from products where slug not in ${list(products.map((p) => p.slug))}`;
-    await tx`delete from categories where slug not in ${list(categories.map((c) => c.slug))}`;
     for (const p of products) {
       await tx`delete from product_sizes where product_id = (select id from products where slug = ${p.slug}) and label not in ${list(p.sizes.map((s) => s.label))}`;
     }
     await applySeedRows(tx);
+    // After seed rows: seed products are back in seed categories, so no product still points at an extra one.
+    await tx`delete from categories where slug not in ${list(categories.map((c) => c.slug))}`;
   });
 }

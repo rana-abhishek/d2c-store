@@ -210,6 +210,20 @@ describe("restore original store", () => {
     expect(await findAdminByToken(token, sql)).not.toBeNull();
   });
 
+  it("moves a seed product back from an admin-made category", async () => {
+    await applyCatalogSeed(sql);
+    const slug = products[0]!.slug;
+    const [seedCat] = await sql`select category_id from products where slug = ${slug}`;
+    await sql`insert into categories (slug, name, hindi_name, sort, status) values ('extra', 'Extra', 'x', 99, 'visible')`;
+    await sql`update products set category_id = (select id from categories where slug = 'extra') where slug = ${slug}`;
+
+    await restoreOriginalStore(sql);
+
+    const [after] = await sql`select category_id from products where slug = ${slug}`;
+    expect(after?.category_id).toBe(seedCat?.category_id);
+    expect(await sql`select 1 from categories where slug = 'extra'`).toHaveLength(0);
+  });
+
   it("needs the typed phrase and is rate limited", async () => {
     await applyCatalogSeed(sql);
     const o = await make("o@example.com", "owner");
