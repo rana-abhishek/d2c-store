@@ -95,7 +95,7 @@ jobs:
           npm ci
           npx vercel pull --yes --environment=preview --token="$VERCEL_TOKEN"
           npx vercel build --token="$VERCEL_TOKEN"
-          url=$(npx vercel deploy --prebuilt --token="$VERCEL_TOKEN")
+          url=$(npx vercel deploy --prebuilt --archive=tgz --token="$VERCEL_TOKEN")
           echo "url=$url" >> "$GITHUB_OUTPUT"
       - name: Post preview URL
         env:
@@ -130,4 +130,4 @@ jobs:
         run: |
           npx vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
           npx vercel build --prod --token="$VERCEL_TOKEN"
-          npx vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+          npx vercel deploy --prebuilt --prod --archive=tgz --token="$VERCEL_TOKEN"
