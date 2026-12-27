@@ -18,7 +18,6 @@ const items = [
 ] as const;
 
 export default function Page() {
-  const { name, author, url } = credits.spices;
   return (
     <>
       <PhotoBanner
@@ -41,7 +40,7 @@ export default function Page() {
           mustard, and Masala Peanuts contain peanuts. Every product is made in a kitchen that also handles mustard,
           sesame and peanuts. Each product page lists its full ingredients and allergens.
         </p>
-        <PhotoCredits credits={[{ name, author, url }]} />
+        <PhotoCredits credits={[credits.spices]} />
       </div>
     </>
   );
