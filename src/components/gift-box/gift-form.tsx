@@ -13,7 +13,7 @@ export function GiftForm({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    if (!submitter || submitter.name === "") return; // finish button: let the server action run
+    if (!submitter || submitter.dataset.finish !== undefined || !submitter.name || submitter.name.startsWith("$ACTION")) return; // finish button: let the server action run
     e.preventDefault();
     const q = new URLSearchParams();
     for (const [k, v] of new FormData(e.currentTarget)) if (typeof v === "string" && !k.startsWith("$ACTION")) q.append(k, v);
@@ -29,7 +29,7 @@ export function GiftForm({ children }: { children: React.ReactNode }) {
 
 export function FinishButton({ disabled, className }: { disabled: boolean; className: string }) {
   return (
-    <button type="submit" formAction={finishGiftBox} formMethod="post" disabled={disabled} className={className}>
+    <button type="submit" data-finish formAction={finishGiftBox} formMethod="post" disabled={disabled} className={className}>
       Add box to cart
     </button>
   );
