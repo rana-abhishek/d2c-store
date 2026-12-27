@@ -275,6 +275,11 @@ Work is done by AI agents under Abhishek's direction; see [AGENTS.md](AGENTS.md)
 3. Run the checks listed under [Local setup and scripts](#local-setup-and-scripts).
 4. Open one PR to `main`. When a decision changes, edit `docs/decisions.md` in the same PR.
 
+## Admin: orders and discount codes
+- `/admin/orders`: filter by status, search by order number or phone, 20 per page. An order page shows items (gift boxes grouped, with their note), address, payment method and reference, totals and a timeline.
+- Status moves forward only: placed, packed, shipped, delivered, each stamping its time. Cancel is allowed while placed or packed and reuses `cancelOrder` (stock back, code use back). `pending_payment` and `payment_failed` orders cannot be moved. The update only applies if the status is still the one the admin saw, so two admins cannot double-apply.
+- `/admin/codes`: list with uses, add, edit, turn on/off. Codes are upper-cased; percent 1 to 100 or a flat rupee amount; optional minimum, dates (India days) and max uses. `used_count` is never editable. Every page and action calls `requireAdmin()` and checks input on the server.
+
 ## Troubleshooting
 - **`DATABASE_URL is not set`:** copy `.env.example` to `.env.local` and fill it in.
 - **Wrong Node version:** run `source ~/.nvm/nvm.sh && nvm use`.
