@@ -217,7 +217,7 @@ Names only. Never put values in the repo.
 | `TEST_DATABASE_URL` | Throwaway Postgres for tests. CI provides it; when empty locally, `embedded-postgres` starts | Yes |
 | `SESSION_SECRET` | Keys the session token hash (32 or more characters; required in production) | Yes |
 | `CRON_SECRET` | Protecting scheduled jobs | Planned |
-| `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos | Planned |
+| `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos (admin upload). Without it the product form says upload is not set up | Optional locally |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics | Planned |
 
 ## Local setup and scripts
@@ -253,6 +253,13 @@ Before handing off a change, run `npx next typegen`, `npx tsc --noEmit`, `npm ru
 - **Previews use the live demo database and do not run migrations.** Merge a migration in its own PR before the PR that needs it, and keep it compatible with the code already live.
 - Every new table must turn on row level security with no policies, in its own migration. `tests/migrate.integration.test.ts` checks this.
 - All database access goes through `src/server/db.ts`. It recycles idle pools because frozen serverless instances keep dead sockets; the reason is in the file's comments.
+
+## Admin: products, photos and categories
+- **Products** (`/admin/products`): search and filter by status; add and edit every field and the sizes (price is typed in rupees and stored as paise; negative prices or stock are refused on the server). A new product is a draft. **Publish** puts it on the store, **Hide** takes it off, **Delete** removes it, or archives it when it appears in any order so orders stay readable. Slugs are made on the server and are unique; they do not change when a name is edited.
+- **Photos:** admins only, uploaded to Vercel Blob (`@vercel/blob`, `BLOB_READ_WRITE_TOKEN`). The file is checked by its first bytes, not its name or claimed type: JPEG, PNG or WebP only (no SVG), up to 4 MB, stored under a random name. Without the token the form shows "upload not set up" and nothing crashes.
+- **Categories** (`/admin/categories`): add, rename, reorder, turn off (hides its products from the store at once; the confirm says how many) and archive.
+- **Live without a deploy:** every write calls `revalidatePath("/", "layout")`, and the store reads the catalogue from the database on each request, so changes show straight away.
+- Every page and action calls `requireAdmin()` on the server.
 
 ## Accessibility, security and privacy
 - **Accessibility:** semantic landmarks, a skip link, visible focus, 44px tap targets, colour pairs that pass WCAG AA (table in [DESIGN.md](DESIGN.md)). Hindi text carries `lang="hi"`.
