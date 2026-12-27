@@ -216,9 +216,16 @@ Names only. Never put values in the repo.
 | `MIGRATION_DATABASE_URL` | `npm run db:migrate` only (direct or session pooler URL) | Yes |
 | `TEST_DATABASE_URL` | Throwaway Postgres for tests. CI provides it; when empty locally, `embedded-postgres` starts | Yes |
 | `SESSION_SECRET` | Keys the session token hash (32 or more characters; required in production) | Yes |
-| `CRON_SECRET` | Protecting scheduled jobs | Planned |
+| `CRON_SECRET` | Protecting scheduled jobs (Vercel Cron sends it as a bearer token) | Yes |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos (admin upload). Without it the product form says upload is not set up | Optional locally |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics | Planned |
+
+## Scheduled job
+`/api/cron/keep-awake` runs `select 1` once a day at 03:00 UTC (set in `vercel.json`) so Supabase's free plan does not pause the database. It needs `Authorization: Bearer <CRON_SECRET>` and returns `{ "ok": true }`; without it the answer is 401. To call it by hand:
+
+```bash
+curl -H "Authorization: Bearer <your-cron-secret>" https://store.abhishekrana.dev/api/cron/keep-awake
+```
 
 ## Local setup and scripts
 ```bash
