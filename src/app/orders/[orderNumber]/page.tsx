@@ -37,7 +37,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
       {c === "cancelled" ? <TrackOnMount event="order_cancelled" props={{}} onceKey={order.orderNumber} /> : null}
       <p>
-        <Link href={access.by === "visitor" ? "/find-order" : "/orders"} className="underline underline-offset-4">
+        <Link href={access.by === "visitor" ? "/find-order" : "/orders"} className="inline-flex min-h-11 items-center underline underline-offset-4">
           {access.by === "visitor" ? "Track another order" : "All orders"}
         </Link>
       </p>

@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { footerColumns } from "@/components/site/nav";
+import { buildFooterColumns } from "@/components/site/nav";
 
 const routes = ["our-kitchen", "ingredients", "delivery", "returns", "storage-guide", "contact", "privacy", "terms"];
 
@@ -13,7 +13,7 @@ describe("information pages", () => {
   });
 
   it("every footer help and about link that this lane owns exists", () => {
-    const hrefs = footerColumns.flatMap((c) => c.links.map((l) => l.href as string));
+    const hrefs = buildFooterColumns([]).flatMap((c) => c.links.map((l) => l.href as string));
     for (const r of routes) expect(hrefs).toContain(`/${r}`);
   });
 

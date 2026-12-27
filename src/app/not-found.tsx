@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PillLink } from "@/components/info/links";
-import { categories } from "@/components/site/nav";
+import { connection } from "next/server";
+import { listNavCategories } from "@/server/catalog";
 
 export const metadata: Metadata = { title: "Page not found", robots: { index: false, follow: false } };
 
-export default function NotFound() {
+export default async function NotFound() {
+  await connection();
+  const categories = await listNavCategories();
   return (
     <div className="mx-auto max-w-2xl px-gutter py-16 lg:py-24">
       <h1 className="text-[length:var(--text-h1)] leading-[1.05] lg:text-[length:var(--text-h2-lg)]">
@@ -17,8 +20,8 @@ export default function NotFound() {
       </p>
       <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-1">
         {categories.map((c) => (
-          <li key={c.href}>
-            <Link href={c.href} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+          <li key={c.slug}>
+            <Link href={`/shop/${c.slug}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
               {c.name}
             </Link>
           </li>

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { connection } from "next/server";
+import { listNavCategories } from "@/server/catalog";
 import { PillLink } from "@/components/info/links";
 import { PhotoBanner, PhotoCredits } from "@/components/info/photo-banner";
 import credits from "../../../public/info/credits.json";
@@ -28,7 +30,9 @@ function Duo({ src, alt, flip, children }: { src: string; alt: string; flip?: bo
   );
 }
 
-export default function Page() {
+export default async function Page() {
+  await connection();
+  const picklesLive = (await listNavCategories()).some((c) => c.slug === "pickles");
   return (
     <>
       <PhotoBanner
@@ -52,7 +56,7 @@ export default function Page() {
             pack.
           </p>
           <p className="!mt-6">
-            <PillLink href="/shop/pickles">Shop pickles</PillLink>
+            <PillLink href={picklesLive ? "/shop/pickles" : "/shop"}>{picklesLive ? "Shop pickles" : "Shop all"}</PillLink>
           </p>
         </Duo>
         <PhotoCredits

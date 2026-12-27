@@ -96,3 +96,22 @@ it("gets one product by slug, and null for an unknown slug", async () => {
   expect(p?.sizes.map((s) => s.stock)).toEqual([35, 1]);
   expect(await getProductBySlug("nope", sql)).toBeNull();
 });
+
+it("shell categories drop a hidden category and keep the admin's order", async () => {
+  await reset();
+  const { buildMainNav, buildFooterColumns } = await import("../src/components/site/nav");
+  const { listNavCategories } = await import("../src/server/catalog");
+  await sql`update categories set status = 'hidden' where slug = 'chutneys'`;
+  const nav = await listNavCategories(sql);
+  const hrefs = [...buildMainNav(nav), ...buildFooterColumns(nav).flatMap((c) => c.links)].map((l) => l.href);
+  expect(hrefs).not.toContain("/shop/chutneys");
+  expect(hrefs).toEqual(expect.arrayContaining(["/shop/pickles", "/shop/spices", "/shop/snacks"]));
+  await reset();
+});
+
+it("shell categories are empty, not an error, when the database is unreachable", async () => {
+  const { listNavCategories } = await import("../src/server/catalog");
+  const broken = (await import("postgres")).default("postgres://x:x@127.0.0.1:1/none", { connect_timeout: 1 });
+  expect(await listNavCategories(broken)).toEqual([]);
+  await broken.end();
+});

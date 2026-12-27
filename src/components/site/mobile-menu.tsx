@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./icons";
-import { categories } from "./nav";
+import type { NavCategory } from "./nav";
 import { useCartCount } from "./use-cart-count";
 import { useLoggedIn } from "./use-logged-in";
 
@@ -15,7 +15,7 @@ const extraLinks = [
   { name: "Contact", href: "/contact" },
 ];
 
-export function MobileMenu() {
+export function MobileMenu({ categories }: { categories: NavCategory[] }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const loggedIn = useLoggedIn();
@@ -84,11 +84,11 @@ export function MobileMenu() {
                 </Link>
               </li>
               {categories.map((c) => (
-                <li key={c.href}>
-                  <Link href={c.href} onClick={close} className={`${rowLink} flex items-baseline justify-between`}>
+                <li key={c.slug}>
+                  <Link href={`/shop/${c.slug}`} onClick={close} className={`${rowLink} flex items-baseline justify-between`}>
                     {c.name}
                     <span lang="hi" className="text-lg text-muted">
-                      {c.hindi}
+                      {c.hindiName}
                     </span>
                   </Link>
                 </li>
