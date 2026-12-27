@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { primaryButton } from "@/components/account/field";
 import { SetActive } from "@/components/admin/codes/set-active";
-import { formatPaiseExact } from "@/lib/money";
+import { formatPaise } from "@/lib/money";
 import { formatDay } from "@/lib/orders";
 import { listCodes } from "@/server/admin/codes";
 import { requireAdmin } from "@/server/admin/guard";
@@ -24,8 +24,8 @@ export default async function CodesPage() {
               <div>
                 <Link href={`/admin/codes/${encodeURIComponent(c.code)}`} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">{c.code}</Link>
                 <p className="text-small text-muted">
-                  {c.kind === "percent" ? `${c.value}% off` : `${formatPaiseExact(c.value)} off`}
-                  {c.minSubtotalPaise > 0 ? `, min ${formatPaiseExact(c.minSubtotalPaise)}` : ""}
+                  {c.kind === "percent" ? `${c.value}% off` : `${formatPaise(c.value)} off`}
+                  {c.minSubtotalPaise > 0 ? `, min ${formatPaise(c.minSubtotalPaise)}` : ""}
                   {c.startsAt ? `, from ${formatDay(c.startsAt)}` : ""}{c.endsAt ? `, until ${formatDay(c.endsAt)}` : ""}
                 </p>
               </div>

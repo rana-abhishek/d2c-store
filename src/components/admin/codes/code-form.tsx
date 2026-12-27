@@ -31,7 +31,7 @@ export function CodeForm({ initial, editing }: { initial: Record<string, string>
         </select>
         {e.kind ? <p id="f-kind-error" className="mt-2 text-small font-medium text-[#7D1710]">{e.kind}</p> : null}
       </div>
-      <Field label="Value" name="value" required inputMode="decimal" defaultValue={v("value")} error={e.value} hint="Percent: 1 to 100. Flat: rupees, such as 150 or 99.50." />
+      <Field label="Value" name="value" required inputMode="decimal" defaultValue={v("value")} error={e.value} hint="Percent: 1 to 100. Flat: rupees, such as 150." />
       <Field label="Minimum subtotal (₹)" name="minSubtotal" inputMode="decimal" defaultValue={v("minSubtotal")} error={e.minSubtotal} hint="Leave empty for no minimum." />
       <Field label="Starts on" name="startsAt" type="date" defaultValue={v("startsAt")} error={e.startsAt} />
       <Field label="Ends on" name="endsAt" type="date" defaultValue={v("endsAt")} error={e.endsAt} hint="The code works through the end of this day." />

@@ -116,11 +116,11 @@ describe("discount codes", () => {
   it("validates the form on the server", () => {
     const ok = parseCodeForm(form({ code: " summer-5 ", kind: "percent", value: "15", active: "on", maxUses: "50", endsAt: "2026-12-31" }));
     expect(ok).toMatchObject({ ok: true, value: { code: "SUMMER-5", kind: "percent", value: 15, maxUses: 50, active: true } });
-    const flat = parseCodeForm(form({ code: "FLAT", kind: "flat", value: "99.50", minSubtotal: "500" }));
-    expect(flat).toMatchObject({ ok: true, value: { value: 9950, minSubtotalPaise: 50000, active: false } });
+    const flat = parseCodeForm(form({ code: "FLAT", kind: "flat", value: "99", minSubtotal: "500" }));
+    expect(flat).toMatchObject({ ok: true, value: { value: 9900, minSubtotalPaise: 50000, active: false } });
     for (const bad of [
       { code: "a b", kind: "percent", value: "10" }, { code: "OK", kind: "percent", value: "0" }, { code: "OK", kind: "percent", value: "101" },
-      { code: "OK", kind: "flat", value: "0" }, { code: "OK", kind: "flat", value: "-5" }, { code: "OK", kind: "x", value: "5" },
+      { code: "OK", kind: "flat", value: "0" }, { code: "OK", kind: "flat", value: "-5" }, { code: "OK", kind: "flat", value: "99.50" }, { code: "OK", kind: "percent", value: "5", minSubtotal: "500.50" }, { code: "OK", kind: "x", value: "5" },
       { code: "OK", kind: "percent", value: "5", maxUses: "0" }, { code: "OK", kind: "percent", value: "5", minSubtotal: "abc" },
       { code: "OK", kind: "percent", value: "5", startsAt: "2026-12-10", endsAt: "2026-12-01" },
     ]) expect(parseCodeForm(form(bad)).ok).toBe(false);

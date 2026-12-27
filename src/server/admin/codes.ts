@@ -11,10 +11,10 @@ export type CodeErrors = Partial<Record<"code" | "kind" | "value" | "minSubtotal
 export type ParsedCode = { ok: true; value: CodeInput } | { ok: false; errors: CodeErrors };
 
 const text = (f: FormData, k: string) => (typeof f.get(k) === "string" ? (f.get(k) as string).trim() : "");
-/** Whole rupees or rupees with up to two decimals, to paise. Null when it is not a plain non-negative amount. */
+/** Whole rupees only (the store is whole-rupee everywhere), to paise. Null when it is not a plain non-negative amount. */
 function rupeesToPaise(s: string): number | null {
-  if (!/^\d{1,9}(\.\d{1,2})?$/.test(s)) return null;
-  return Math.round(Number(s) * 100);
+  if (!/^\d{1,7}$/.test(s)) return null;
+  return Number(s) * 100;
 }
 function day(s: string): Date | null | "bad" {
   if (!s) return null;
@@ -37,14 +37,14 @@ export function parseCodeForm(f: FormData, fixedCode?: string): ParsedCode {
     if (value < 1 || value > 100) errors.value = "Enter a whole percent from 1 to 100.";
   } else if (kind === "flat") {
     const p = rupeesToPaise(text(f, "value"));
-    if (p === null || p < 1) errors.value = "Enter an amount in rupees, more than 0.";
+    if (p === null || p < 1) errors.value = "Enter whole rupees, more than 0.";
     else value = p;
   }
   let minSubtotalPaise = 0;
   const min = text(f, "minSubtotal");
   if (min) {
     const p = rupeesToPaise(min);
-    if (p === null) errors.minSubtotal = "Enter an amount in rupees, or leave empty."; else minSubtotalPaise = p;
+    if (p === null) errors.minSubtotal = "Enter whole rupees, or leave empty."; else minSubtotalPaise = p;
   }
   const s = day(text(f, "startsAt"));
   const e = day(text(f, "endsAt"));

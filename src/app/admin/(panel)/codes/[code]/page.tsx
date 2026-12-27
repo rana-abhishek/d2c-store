@@ -10,7 +10,13 @@ const rupees = (p: number) => (p % 100 === 0 ? String(p / 100) : (p / 100).toFix
 
 export default async function EditCodePage({ params }: { params: Promise<{ code: string }> }) {
   await requireAdmin();
-  const c = await getCode(decodeURIComponent((await params).code));
+  let raw: string;
+  try {
+    raw = decodeURIComponent((await params).code);
+  } catch {
+    notFound();
+  }
+  const c = await getCode(raw);
   if (!c) notFound();
   return (
     <>
