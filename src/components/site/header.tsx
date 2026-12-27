@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Icon } from "./icons";
 import { Logo } from "./logo";
 import { MobileMenu } from "./mobile-menu";
-import { mainNav } from "./nav";
+import { buildMainNav, type NavCategory } from "./nav";
 import { useCartCount } from "./use-cart-count";
 import { useLoggedIn } from "./use-logged-in";
 
@@ -35,7 +35,7 @@ function CartLink({ className }: { className: string }) {
 }
 
 /** `dark` is for sitting on top of the dark home hero (white text, transparent background). */
-export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }) {
+export function SiteHeader({ variant = "light", categories }: { variant?: "light" | "dark"; categories: NavCategory[] }) {
   // Dark: the bar floats over the hero. Negative margin equals the bar height (44px target + padding) so the hero starts at the top.
   const tone = variant === "dark" ? "relative z-10 -mb-[68px] text-white lg:-mb-[92px]" : "text-plum";
   const iconLink = "flex min-h-11 min-w-11 items-center justify-center gap-2 hover:underline underline-offset-4";
@@ -44,7 +44,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
       <Logo />
       <nav aria-label="Main" className="hidden xl:block">
         <ul className="flex gap-8">
-          {mainNav.map((l) => (
+          {buildMainNav(categories).map((l) => (
             <li key={l.href}>
               <Link href={l.href} prefetch={false} className="inline-flex min-h-11 items-center hover:underline underline-offset-4">
                 {l.name}
@@ -71,7 +71,7 @@ export function SiteHeader({ variant = "light" }: { variant?: "light" | "dark" }
         </form>
         <AccountLink className={iconLink} />
         <CartLink className={iconLink} />
-        <MobileMenu />
+        <MobileMenu categories={categories} />
       </div>
     </header>
   );

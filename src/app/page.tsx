@@ -16,7 +16,7 @@ export default async function Home() {
   const featured = [...picked, ...products.filter((p) => !picked.includes(p))].slice(0, 4);
   return (
     <>
-      <Hero />
+      <Hero href={products.some((p) => p.slug === "raw-mango-pickle") ? "/shop/pickles/raw-mango-pickle" : "/shop"} />
       <Featured products={featured} />
       <CategoryTiles categories={categories} />
       <GiftBand />

@@ -1,23 +1,20 @@
-export const categories = [
-  { name: "Pickles", hindi: "अचार", href: "/shop/pickles" },
-  { name: "Chutneys", hindi: "चटनी", href: "/shop/chutneys" },
-  { name: "Spices", hindi: "मसाले", href: "/shop/spices" },
-  { name: "Snacks", hindi: "नमकीन", href: "/shop/snacks" },
-] as const;
+export type NavCategory = { name: string; slug: string; hindiName: string };
 
-export const mainNav = [
+const categoryLinks = (categories: NavCategory[]) => categories.map(({ name, slug }) => ({ name, href: `/shop/${slug}` }));
+
+export const buildMainNav = (categories: NavCategory[]) => [
   { name: "Shop", href: "/shop" },
-  ...categories.map(({ name, href }) => ({ name, href })),
+  ...categoryLinks(categories),
   { name: "Gift box", href: "/gift-box" },
   { name: "Our kitchen", href: "/our-kitchen" },
-] as const;
+];
 
-export const footerColumns = [
+export const buildFooterColumns = (categories: NavCategory[]) => [
   {
     title: "Shop",
     links: [
       { name: "All products", href: "/shop" },
-      ...categories.map(({ name, href }) => ({ name, href })),
+      ...categoryLinks(categories),
       { name: "Gift box", href: "/gift-box" },
     ],
   },
@@ -40,4 +37,4 @@ export const footerColumns = [
       { name: "Terms", href: "/terms" },
     ],
   },
-] as const;
+];

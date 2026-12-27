@@ -3,7 +3,7 @@ import Link from "next/link";
 import mango from "../../../public/home/mango.jpg";
 
 /** Dark hero. The header (dark variant) floats over its top edge. Photo is CC0, see public/home/credits.json. */
-export function Hero() {
+export function Hero({ href = "/shop" }: { href?: string }) {
   return (
     <section className="relative isolate overflow-hidden bg-night text-white">
       <Image
@@ -18,7 +18,7 @@ export function Hero() {
         <h1 className="text-[2.875rem] leading-[1.04] tracking-tight lg:text-[5.125rem]">Picked green, for pickles worth the wait</h1>
         <p className="mt-3.5 max-w-[27rem] text-lead">Raw mangoes cut within a day of picking, then cured slowly in mustard oil.</p>
         <Link
-          href="/shop/pickles/raw-mango-pickle"
+          href={href}
           className="mt-5 inline-flex min-h-12 items-center rounded-pill bg-saffron px-7 text-lg font-semibold text-plum hover:brightness-95 lg:mt-8"
         >
           Shop mango pickle

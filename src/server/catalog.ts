@@ -75,3 +75,12 @@ export async function getProductBySlug(slug: string, sql: Db = getSql()): Promis
   const [row] = await sql`${productSelect(sql)} where p.slug = ${slug} and p.status = 'published' and c.status = 'visible'`;
   return row ? toProduct(row) : null;
 }
+
+/** Visible categories for the shell (header, footer, menu, 404). A database failure gives no category links instead of breaking every page. */
+export async function listNavCategories(sql: Db = getSql()): Promise<Pick<Category, "name" | "slug" | "hindiName">[]> {
+  try {
+    return (await listCategories(sql)).map(({ name, slug, hindiName }) => ({ name, slug, hindiName }));
+  } catch {
+    return [];
+  }
+}

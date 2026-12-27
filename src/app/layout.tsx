@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { connection } from "next/server";
 import { Hind, Tiro_Devanagari_Hindi } from "next/font/google";
 import { AnalyticsProvider } from "@/components/analytics/analytics-provider";
 import { DemoBanner } from "@/components/site/demo-banner";
 import { SiteFooter } from "@/components/site/footer";
 import { StoreChrome } from "@/components/site/store-chrome";
 import { RouteHeader } from "@/components/site/route-header";
+import { listNavCategories } from "@/server/catalog";
 import "./globals.css";
 
 const tiro = Tiro_Devanagari_Hindi({
@@ -26,7 +28,9 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  await connection(); // the shell lists the live categories, so it is rendered per request
+  const categories = await listNavCategories();
   return (
     <html lang="en-IN" className={`${tiro.variable} ${hind.variable}`}>
       <body>
@@ -39,13 +43,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <AnalyticsProvider />
         <DemoBanner />
         <StoreChrome>
-          <RouteHeader />
+          <RouteHeader categories={categories} />
         </StoreChrome>
         <main id="main" tabIndex={-1} className="min-h-[50dvh] focus:outline-none">
           {children}
         </main>
         <StoreChrome>
-          <SiteFooter />
+          <SiteFooter categories={categories} />
         </StoreChrome>
       </body>
     </html>
