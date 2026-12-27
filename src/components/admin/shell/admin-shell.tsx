@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { adminLogout } from "./actions";
 
 export type NavItem = { name: string; href: string };
@@ -19,6 +19,18 @@ export function AdminShell({
 }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setOpen(false);
+        menuBtn.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
   const current = (href: string) => (href === "/admin" ? path === "/admin" : path === href || path.startsWith(`${href}/`));
   const row = "flex min-h-11 items-center rounded-lg px-3.5 py-2";
 
@@ -26,10 +38,11 @@ export function AdminShell({
     <div className="lg:grid lg:min-h-[calc(100dvh-3rem)] lg:grid-cols-[15rem_1fr]">
       <aside className="bg-blush px-3 py-3 lg:flex lg:flex-col lg:px-4 lg:py-7">
         <div className="flex items-center justify-between lg:block">
-          <Link href="/admin" className="font-display text-2xl lg:block lg:px-3.5 lg:pb-5 lg:text-3xl">
+          <Link href="/admin" className="inline-flex min-h-11 items-center font-display text-2xl lg:flex lg:min-h-0 lg:items-start lg:px-3.5 lg:pb-5 lg:text-3xl">
             Kairi Lane
           </Link>
           <button
+            ref={menuBtn}
             type="button"
             aria-expanded={open}
             aria-controls="admin-nav"

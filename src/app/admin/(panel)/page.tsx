@@ -21,21 +21,21 @@ export default async function OverviewPage() {
     <>
       <h1 className="text-h1 leading-tight lg:text-5xl">Overview</h1>
       <dl className="mt-8 grid gap-6 border-b border-rule pb-8 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <dd className={stat}>{formatPaise(o.todayPaise)}</dd>
+        <div className="flex flex-col-reverse">
           <dt>Sales today</dt>
+          <dd className={stat}>{formatPaise(o.todayPaise)}</dd>
         </div>
-        <div>
-          <dd className={stat}>{formatPaise(o.weekPaise)}</dd>
+        <div className="flex flex-col-reverse">
           <dt>Sales, last 7 days</dt>
+          <dd className={stat}>{formatPaise(o.weekPaise)}</dd>
         </div>
-        <div>
-          <dd className={stat}>{o.weekOrders}</dd>
+        <div className="flex flex-col-reverse">
           <dt>Orders, last 7 days</dt>
+          <dd className={stat}>{o.weekOrders}</dd>
         </div>
-        <div>
-          <dd className={stat}>{o.byStatus.placed}</dd>
+        <div className="flex flex-col-reverse">
           <dt>Orders to pack</dt>
+          <dd className={stat}>{o.byStatus.placed}</dd>
         </div>
       </dl>
 
@@ -80,9 +80,9 @@ export default async function OverviewPage() {
         <h2 id="status" className="text-h3">Orders by status</h2>
         <dl className="mt-3 grid grid-cols-2 gap-x-6 border-t border-rule sm:grid-cols-3 lg:grid-cols-6">
           {(Object.keys(STATUS_LABEL) as (keyof typeof STATUS_LABEL)[]).map((s) => (
-            <div key={s} className="py-3">
-              <dd className="font-display text-3xl">{o.byStatus[s]}</dd>
+            <div key={s} className="flex flex-col-reverse py-3">
               <dt className="text-small">{STATUS_LABEL[s]}</dt>
+              <dd className="font-display text-3xl">{o.byStatus[s]}</dd>
             </div>
           ))}
         </dl>
