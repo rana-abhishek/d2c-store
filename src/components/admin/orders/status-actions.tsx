@@ -17,13 +17,13 @@ export function StatusActions({ number, status, nextStatus, nextLabel, canCancel
     <form action={action} className="mt-4">
       <input type="hidden" name="number" value={number} />
       <input type="hidden" name="from" value={status} />
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col gap-3">
         {nextStatus ? (
-          <button type="submit" name="to" value={nextStatus} disabled={pending} className={primaryButton}>{nextLabel}</button>
+          <button type="submit" name="to" value={nextStatus} disabled={pending} className={`${primaryButton} w-full`}>{nextLabel}</button>
         ) : null}
         {canCancel ? (
           <button
-            type="submit" name="to" value="cancelled" disabled={pending} className={outlineButton}
+            type="submit" name="to" value="cancelled" disabled={pending} className={`${outlineButton} w-full`}
             onClick={(e) => { if (!window.confirm("Cancel this order? Stock goes back and the code use is given back.")) e.preventDefault(); }}
           >
             Cancel order

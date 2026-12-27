@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { StatusActions } from "@/components/admin/orders/status-actions";
+import { StatusPill } from "@/components/admin/orders/status-pill";
 import { formatPaise } from "@/lib/money";
-import { formatDayTime, STATUS_LABEL } from "@/lib/orders";
+import { formatDayTime } from "@/lib/orders";
 import { METHOD_LABELS, isPaymentMethod } from "@/server/payment";
 import { requireAdmin } from "@/server/admin/guard";
 import { canCancel, getOrder, NEXT_STATUS, type OrderItem } from "@/server/admin/orders";
@@ -29,11 +30,9 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
   return (
     <>
       <Link href="/admin/orders" className="inline-flex min-h-11 items-center underline underline-offset-4">← All orders</Link>
-      <h1 className="text-h1 leading-tight lg:text-5xl">{o.number}</h1>
-      <p className="mt-2 text-lg font-medium">{STATUS_LABEL[o.status]}</p>
-      <StatusActions number={o.number} status={o.status} nextStatus={next} nextLabel={next ? NEXT_LABEL[next] : null} canCancel={canCancel(o.status)} />
+      <h1 className="text-h1 leading-tight lg:text-5xl">Order {o.number}</h1>
 
-      <div className="mt-9 grid gap-10 lg:grid-cols-2">
+      <div className="mt-9 grid gap-10 lg:grid-cols-[1fr_20.5rem]">
         <section aria-labelledby="items">
           <h2 id="items" className="text-h3">Items</h2>
           {groups.map((g) => {
@@ -57,17 +56,19 @@ export default async function OrderPage({ params }: { params: Promise<{ number: 
           </dl>
         </section>
 
-        <div className="space-y-8">
-          <section aria-labelledby="ship">
-            <h2 id="ship" className="text-h3">Ship to</h2>
+        <div className="space-y-4">
+          <section aria-labelledby="state" className="rounded-2xl bg-blush p-6">
+            <h2 id="state" className="sr-only">Status</h2>
+            <StatusPill status={o.status} />
+            <p className="mt-3">{isPaymentMethod(o.paymentMethod) ? METHOD_LABELS[o.paymentMethod] : o.paymentMethod}{o.paymentRef ? `, ref ${o.paymentRef}` : ""}</p>
+            <StatusActions number={o.number} status={o.status} nextStatus={next} nextLabel={next ? NEXT_LABEL[next] : null} canCancel={canCancel(o.status)} />
+          </section>
+          <section aria-labelledby="ship" className="rounded-2xl bg-blush p-6">
+            <h2 id="ship" className="text-h3">Deliver to</h2>
             <address className="mt-3 not-italic">
               {o.recipient}<br />{o.line1}<br />{o.line2 ? <>{o.line2}<br /></> : null}{o.city}, {o.state} {o.pin}<br />
               {o.phone}<br />{o.email}
             </address>
-          </section>
-          <section aria-labelledby="pay">
-            <h2 id="pay" className="text-h3">Payment</h2>
-            <p className="mt-3">{isPaymentMethod(o.paymentMethod) ? METHOD_LABELS[o.paymentMethod] : o.paymentMethod}{o.paymentRef ? `, ref ${o.paymentRef}` : ""}</p>
           </section>
           <section aria-labelledby="tl">
             <h2 id="tl" className="text-h3">Timeline</h2>

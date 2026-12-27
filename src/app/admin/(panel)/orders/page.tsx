@@ -3,6 +3,7 @@ import { formatPaise } from "@/lib/money";
 import { formatDayTime, STATUS_LABEL } from "@/lib/orders";
 import { requireAdmin } from "@/server/admin/guard";
 import { isListStatus, listOrders, LIST_STATUSES } from "@/server/admin/orders";
+import { StatusPill } from "@/components/admin/orders/status-pill";
 import { outlineButton } from "@/components/account/field";
 
 export const dynamic = "force-dynamic";
@@ -46,20 +47,25 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       {list.rows.length === 0 ? (
         <p className="mt-3">No orders match.</p>
       ) : (
-        <ul className="mt-3 border-t border-rule">
-          {list.rows.map((r) => (
-            <li key={r.number} className="border-b border-rule">
-              <Link href={`/admin/orders/${r.number}`} className="grid min-h-14 grid-cols-2 items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[8rem_1fr_5rem_7rem_8rem_10rem]">
-                <b className="font-semibold underline underline-offset-4">{r.number}</b>
-                <span className="sm:order-none">{r.recipient}</span>
-                <span>{r.items} {r.items === 1 ? "item" : "items"}</span>
-                <span>{formatPaise(r.totalPaise)}</span>
-                <span className="font-medium">{STATUS_LABEL[r.status]}</span>
-                <span className="text-small text-muted">{formatDayTime(r.placedAt ?? r.createdAt)}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <div className="mt-3">
+          <div aria-hidden className="hidden border-t border-rule py-3 font-semibold sm:grid sm:grid-cols-[7rem_1.3fr_1.3fr_5rem_6rem_9rem] sm:gap-x-4">
+            <span>Order</span><span>Placed</span><span>Customer</span><span>Items</span><span>Total</span><span>Status</span>
+          </div>
+          <ul className="border-t border-rule">
+            {list.rows.map((r) => (
+              <li key={r.number} className="border-b border-rule">
+                <Link href={`/admin/orders/${r.number}`} className="grid min-h-16 grid-cols-2 items-center gap-x-4 gap-y-1 py-3 sm:grid-cols-[7rem_1.3fr_1.3fr_5rem_6rem_9rem]">
+                  <b className="font-semibold underline underline-offset-4">{r.number}</b>
+                  <span className="text-right text-small text-muted sm:order-none sm:text-left sm:text-body sm:text-plum">{formatDayTime(r.placedAt ?? r.createdAt)}</span>
+                  <span>{r.recipient}</span>
+                  <span>{r.items} {r.items === 1 ? "item" : "items"}</span>
+                  <span>{formatPaise(r.totalPaise)}</span>
+                  <span><StatusPill status={r.status} /></span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {list.pages > 1 ? (
         <nav aria-label="Pages" className="mt-6 flex items-center gap-4">
