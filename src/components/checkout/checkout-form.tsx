@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, type ReactNode } from "react";
 import { checkoutAction } from "@/app/checkout/actions";
+import { track } from "@/lib/analytics/track";
 import { ErrorBox, ErrorSummary, Field } from "@/components/account/field";
 import { formatPaise } from "@/lib/money";
 import { METHOD_LABELS, PAYMENT_METHODS, TEST_BANKS, TEST_CARD, TEST_UPI, type PaymentMethod } from "@/server/payment";
@@ -45,6 +46,7 @@ export function CheckoutForm({
   const alertRef = useRef<HTMLDivElement>(null);
   // After a submit that came back with a problem, move focus to the message so it is read and keyboard users start there.
   useEffect(() => {
+    if (state.declined) track("payment_declined", { method: state.values?.method ?? "upi" });
     if (state.error || state.declined || Object.keys(state.fieldErrors ?? {}).length) alertRef.current?.focus();
   }, [state]);
   const nv = (k: string) => (addressId === "new" ? v[k] : undefined);

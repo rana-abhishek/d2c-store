@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { addToCartAction } from "@/app/cart/actions";
+import { track } from "@/lib/analytics/track";
 import { announceLogin, setCartCount } from "@/components/site/session-events";
 import { useLoggedIn } from "@/components/site/use-logged-in";
 import { LoginPanel, type PanelItem } from "./login-panel";
@@ -47,6 +48,11 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
     if (serverState.count !== undefined) setCartCount(serverState.count);
   }, [serverState]);
   const quantity = Math.min(Math.max(1, qty), maxQty);
+  useEffect(() => {
+    if (serverState.status === "added") track("added_to_cart", { product: productName, size: sizeLabel, quantity });
+    // Only when the server answers; a later quantity change must not send it again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [serverState]);
 
   const close = () => {
     setManualOpen(false);
@@ -55,6 +61,7 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
   };
   const added = (r: AddState) => {
     setPanel({ r, after: serverState });
+    if (r.status === "added") track("added_to_cart", { product: productName, size: sizeLabel, quantity });
     if (r.count !== undefined) setCartCount(r.count);
     announceLogin();
     close();

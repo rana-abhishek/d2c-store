@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { TrackOnMount } from "@/components/analytics/track-on-mount";
 import { CartCountSync } from "@/components/cart/count-sync";
 import { outlineButton, primaryButton } from "@/components/account/field";
 import { SummaryList, type SummaryRow } from "@/components/checkout/summary";
@@ -30,6 +31,7 @@ export default async function PlacedPage({ params }: { params: Promise<{ orderNu
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
       <CartCountSync count={0} />
+      <TrackOnMount event="payment_succeeded" props={{ method: order.paymentMethod }} onceKey={order.orderNumber} />
       <h1 className="text-[2.5rem] leading-tight lg:text-[3.75rem]">Thank you, {firstName}. Your order is placed.</h1>
       <p className="mt-3.5 text-lead">
         Order {order.orderNumber}

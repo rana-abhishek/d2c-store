@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { randomUUID } from "node:crypto";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { TrackOnMount } from "@/components/analytics/track-on-mount";
 import { CartCountSync } from "@/components/cart/count-sync";
 import { CheckoutForm, type AddressChoice } from "@/components/checkout/checkout-form";
 import { SummaryList, type SummaryRow } from "@/components/checkout/summary";
@@ -41,6 +42,7 @@ export default async function CheckoutPage() {
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
       <CartCountSync count={cart.count} />
+      <TrackOnMount event="checkout_started" props={{ items: counted.length + boxes.length }} />
       <h1 className="text-[2.5rem] leading-tight lg:text-[3.75rem]">Checkout</h1>
       {skipped > 0 ? (
         <p role="status" className="mt-4">
