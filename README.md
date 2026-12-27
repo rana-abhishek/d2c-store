@@ -4,7 +4,7 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
 
 > **This is a demo.** All brands, products and data are fictional. Payments will be simulated (no provider, no real money), nothing is ever sent (no email, SMS or WhatsApp), and no goods are sold. Search engines are blocked. The demo login, when it is built, is **not safe for production**. Do not enter real details or a password you use elsewhere.
 
-**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopper accounts and the cart are built; checkout and admin are not built yet. See [Features](#features).
+**Status:** the foundation, database schema, sample catalogue and the page shell are built. Shopper accounts, the cart and checkout are built; admin is not built yet. See [Features](#features).
 
 ## Links
 | | |
@@ -70,18 +70,24 @@ A demo online store for a fictional Indian food brand: pickles, chutneys, spices
   - The header and phone menu say "Log in" or "Account" from a small readable `kl_in` hint cookie (no secret), so catalogue pages stay static. The real check happens on every protected page.
 
 - **Cart** (`/cart`, needs a login; works without JavaScript):
-  - Lines with quantity change and remove, gift boxes (read from the database; removing one removes the whole box), the free delivery bar (accessible progress bar, "Add ₹299 more for free delivery"), discount code apply and remove, order summary, delivery date from the default address PIN or else the `kl_pin` cookie, and an empty state. "Go to checkout" is focusable but inert until stage 4.
+  - Lines with quantity change and remove, gift boxes (read from the database; removing one removes the whole box), the free delivery bar (accessible progress bar, "Add ₹299 more for free delivery"), discount code apply and remove, order summary, delivery date from the default address PIN or else the `kl_pin` cookie, and an empty state. "Go to checkout" links to `/checkout`.
   - **Add to cart** sends only a size id and a quantity. One SQL statement inserts or raises the line (`cart_lines_shopper_size_key`) and holds it to `min(10, stock)`, for a published product in a visible category with an active size in stock. Two taps at once cannot pass the stock.
   - **Login panel** at "Add to cart" for logged-out visitors (modal dialog, bottom sheet on phones): Log in and Create account tabs, one server action logs in or signs up and then adds the item. It uses the same checks and rate limits as the pages (`src/server/auth/credentials.ts`). Without JavaScript the button is a form that sends the visitor to `/login?next=<this page>`.
-  - **Discount codes:** the code is trimmed and upper-cased. It must be active, inside `starts_at` and `ends_at`, the subtotal at least `min_subtotal_paise`, and `used_count < max_uses` when limited. Percent rounds down to whole paise; flat is capped at the subtotal. The code is saved on `shoppers.cart_discount_code` and checked again on every render; if it stops working the cart says why and leaves it out of the totals. `used_count` goes up when an order is placed (stage 4).
-  - **Totals** come only from `src/server/cart.ts`: `priceCart` (pure: subtotal, then discount, then delivery, which is free when the discounted subtotal reaches `free_delivery_min_paise`) and `getCart`. Lines whose product or category is no longer visible, or whose size is inactive or sold out, show "No longer available" and are not counted; a quantity above the stock is counted at the stock, with a note. Stage 4 checkout reuses these.
+  - **Discount codes:** the code is trimmed and upper-cased. It must be active, inside `starts_at` and `ends_at`, the subtotal at least `min_subtotal_paise`, and `used_count < max_uses` when limited. Percent rounds down to whole paise; flat is capped at the subtotal. The code is saved on `shoppers.cart_discount_code` and checked again on every render; if it stops working the cart says why and leaves it out of the totals. `used_count` goes up when an order is placed.
+  - **Totals** come only from `src/server/cart.ts`: `priceCart` (pure: subtotal, then discount, then delivery, which is free when the discounted subtotal reaches `free_delivery_min_paise`) and `getCart`. Lines whose product or category is no longer visible, or whose size is inactive or sold out, show "No longer available" and are not counted; a quantity above the stock is counted at the stock, with a note. Checkout reuses these.
   - **Header cart count:** read in the browser from `/api/cart/count` (no cache) so catalogue pages stay static.
+
+- **Checkout** (`/checkout`, needs a login, an empty cart goes back to `/cart`; works without JavaScript):
+  - Address: a saved one (default preselected, with its delivery date) or a new one (same checks as the account pages, optional "save to my account"). An unserviceable PIN code blocks payment with a clear message. Payment: UPI, card, netbanking, cash on delivery, one "Demo payment" banner above the methods lists the test values with "Fill in" buttons (shown only when scripts run). UPI `success@demo` goes through, `fail@demo` is declined; card `4000 0000 0000 0001` goes through, `4000 0000 0000 0002` is declined (any future expiry, any 3 digit CVV); netbanking "Demo Bank (succeeds)" or "(declines)"; cash on delivery always succeeds. Anything else is refused with a field error.
+  - **Payment module** `src/server/payment/index.ts`: pure `simulatePayment(method, input)` returns `success` (with a fake `SIM-CARD-7Q3K` style reference), `declined` or `invalid`. A real provider can replace it without touching checkout. Card number, expiry, CVV and UPI ID are never stored, logged or sent back; only `payment_method` and `payment_ref` are saved. A 1.5 s delay on the server shows the "Confirming your payment" screen (`useFormStatus`, announced with a live region, the button is disabled meanwhile).
+  - **Placing an order** (`src/server/orders/place.ts`) is one transaction: lock the shopper, then the size rows in id order, reprice the cart from the database (browser prices are never read), check every line including gift box jars against the locked stock, insert the order (`placed`, `placed_at`, `KL-` and 6 random digits, retried on a clash) and item snapshots, take stock, count the discount code (respecting `max_uses`), clear the cart, gift boxes and saved code. A short line fails the whole order and names the item; the cart is kept. A saved code that stopped working also stops the order, so the total never rises silently.
+  - **Declined** payments are recorded as `payment_failed` (no stock change, cart kept, never reserved) and checkout shows the red "Payment declined" box and "Try again, pay ₹…". The form carries a `checkout_token` (uuid); the same token returns the first order, and a declined token cannot later place an order (a new one is issued).
+  - **Order placed** (`/checkout/placed/KL-123456`, only for the owning shopper) shows the order number, items, total, delivery date and a "Track this order" link to `/orders/<number>`.
 
 ### Planned
 Not built yet. Links in the header and footer to pages not listed under Built do not work yet.
 
 **Shopper**
-- Checkout with simulated payment (UPI, card, netbanking, cash on delivery), order confirmation
 - Account: orders and cancel until packed
 - Find an order by order number and phone
 
