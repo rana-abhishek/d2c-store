@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Hind, Tiro_Devanagari_Hindi } from "next/font/google";
 import { DemoBanner } from "@/components/site/demo-banner";
 import { SiteFooter } from "@/components/site/footer";
+import { StoreChrome } from "@/components/site/store-chrome";
 import { RouteHeader } from "@/components/site/route-header";
 import "./globals.css";
 
@@ -35,11 +36,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <DemoBanner />
-        <RouteHeader />
+        <StoreChrome>
+          <RouteHeader />
+        </StoreChrome>
         <main id="main" tabIndex={-1} className="min-h-[50dvh] focus:outline-none">
           {children}
         </main>
-        <SiteFooter />
+        <StoreChrome>
+          <SiteFooter />
+        </StoreChrome>
       </body>
     </html>
   );
