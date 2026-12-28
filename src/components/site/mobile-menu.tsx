@@ -10,7 +10,7 @@ import { useLoggedIn } from "./use-logged-in";
 const rowLink = "block border-b border-rule px-gutter py-[1.125rem] font-display text-[1.75rem] leading-tight";
 
 const extraLinks = [
-  { name: "Find an order", href: "/track" },
+  { name: "Find an order", href: "/find-order" },
   { name: "Our kitchen", href: "/our-kitchen" },
   { name: "Contact", href: "/contact" },
 ];

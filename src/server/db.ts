@@ -34,7 +34,7 @@ export function getSql() {
   }
   globalThis.__sql ??= postgres(url, {
     prepare: false,
-    max: 3,
+    max: 5,
     connect_timeout: 10,
     idle_timeout: 10,
     max_lifetime: 300,
