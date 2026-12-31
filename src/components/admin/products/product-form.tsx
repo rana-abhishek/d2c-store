@@ -37,7 +37,7 @@ export function ProductForm({
 
   return (
     <form action={run} noValidate encType="multipart/form-data" className="max-w-3xl">
-      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
+      {state.error ? <Reveal on={state}><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       <ErrorSummary errors={fe} />
       {state.done ? <DoneBox>{state.done}</DoneBox> : null}
 

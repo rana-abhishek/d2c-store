@@ -20,7 +20,7 @@ export function SetActive({ code, active }: { code: string; active: boolean }) {
           {active ? "Turn off" : "Turn on"}<span className="sr-only"> {code}</span>
         </button>
       </div>
-      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
+      {state.error ? <Reveal on={state}><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
     </form>
   );
 }

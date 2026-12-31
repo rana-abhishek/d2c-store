@@ -10,7 +10,7 @@ export function CategoryForm({ category, action }: { category?: { name: string; 
   const fe = state.fieldErrors ?? {};
   return (
     <form action={run} noValidate className="max-w-xl">
-      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
+      {state.error ? <Reveal on={state}><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       <ErrorSummary errors={fe} />
       {state.done ? <DoneBox>{state.done}</DoneBox> : null}
       <Field label="Name" name="name" required maxLength={60} defaultValue={state.values?.name ?? category?.name} error={fe.name} />

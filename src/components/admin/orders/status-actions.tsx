@@ -31,7 +31,7 @@ export function StatusActions({ number, status, nextStatus, nextLabel, canCancel
           </button>
         ) : null}
       </div>
-      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
+      {state.error ? <Reveal on={state}><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       {state.done ? <DoneBox>{state.done}</DoneBox> : null}
     </form>
   );
