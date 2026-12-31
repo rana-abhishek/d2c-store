@@ -38,6 +38,15 @@ it("creates every store table", async () => {
   }
 });
 
+it("lets a shopper have no password but keeps admins password-only", async () => {
+  const nullable = async (t: string) =>
+    first(await sql`select is_nullable from information_schema.columns where table_schema = 'public' and table_name = ${t} and column_name = 'password_hash'`).is_nullable;
+  expect(await nullable("shoppers")).toBe("YES");
+  expect(await nullable("admins")).toBe("NO");
+  await sql`insert into shoppers (email, name) values ('g@example.com', 'G')`;
+  await rejects(sql`insert into admins (email, name, role) values ('np@example.com', 'N', 'admin')`, "23502");
+});
+
 it("rejects negative stock and out-of-range spice", async () => {
   const { productId, sizeId } = await seedSize();
   await rejects(sql`update product_sizes set stock = -1 where id = ${sizeId}`, CHECK);
