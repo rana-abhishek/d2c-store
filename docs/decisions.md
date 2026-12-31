@@ -54,7 +54,8 @@ What was decided for the Kairi Lane store, why, and who settles the rest. Agreed
 ## Admin
 | Decision | Why |
 |---|---|
-| Private, invite-only, no link on the store | It must not be open to everyone |
+| Editing is private and invite-only | It must not be open to everyone |
+| A one-click view-only demo admin on the login pages shows sample orders only (2026-12-31, replaces "no link on the store") | Clients can see the owner's side; nobody can deface the store or see real shoppers |
 | The founder (owner) creates admin emails and passwords | Asked for, instead of codes |
 | Owner also adds and removes admins and resets passwords | One person stays in control |
 | Admins manage products, photos, categories, codes and orders | Changes go live without a developer |

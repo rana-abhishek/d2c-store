@@ -1,6 +1,6 @@
 /** Pure helpers that keep personal data out of analytics. No browser or PostHog code here. */
 
-const ORDER_NUMBER = /KL-\d{6}/gi;
+const ORDER_NUMBER = /KL-\d{6}|SM-\d{4}/gi;
 const EMAIL = /[^\s@/?#=&]+@[^\s@/?#=&]+\.[^\s@/?#=&]+/g;
 const PHONE_LIKE = /[+(]?\d(?:[\s().-]{0,2}\d){6,}/g;
 

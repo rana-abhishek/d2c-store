@@ -10,7 +10,8 @@ import { hashToken } from "../auth/session";
 export const ADMIN_COOKIE = "kl_admin";
 export const ADMIN_SESSION_HOURS = 12;
 
-export type AdminRole = "owner" | "admin";
+/** `viewer` is the public demo account: it can look, never change (see `refuseViewer`). */
+export type AdminRole = "owner" | "admin" | "viewer";
 export type Admin = { id: string; email: string; name: string; role: AdminRole };
 
 export async function insertAdminSession(adminId: string, sql: Sql = getSql()): Promise<string> {
@@ -31,7 +32,7 @@ export async function findAdminByToken(token: string, sql: Sql = getSql()): Prom
     select a.id, a.email, a.name, a.role
     from admin_sessions t join admins a on a.id = t.admin_id
     where t.token_hash = ${hashToken(token)} and t.expires_at > now() and a.active = true`;
-  return row ? { id: String(row.id), email: row.email, name: row.name, role: row.role === "owner" ? "owner" : "admin" } : null;
+  return row ? { id: String(row.id), email: row.email, name: row.name, role: row.role as AdminRole } : null;
 }
 
 export async function deleteAdminSessionByToken(token: string, sql: Sql = getSql()): Promise<void> {

@@ -10,7 +10,7 @@ const NOT_FOUND = "That person was not found.";
 const EMAIL_TAKEN = "Someone with this email is already on the team.";
 
 export async function listTeam(sql: Sql): Promise<TeamMember[]> {
-  const rows = await sql`select id, email, name, role, active, created_at from admins order by active desc, role, lower(name)`;
+  const rows = await sql`select id, email, name, role, active, created_at from admins where role <> 'viewer' order by active desc, role, lower(name)`;
   return rows.map((r) => ({
     id: String(r.id), email: r.email, name: r.name, role: r.role === "owner" ? "owner" : "admin", active: r.active, createdAt: r.created_at,
   }));
@@ -59,7 +59,7 @@ export async function resetPassword(sql: Sql, id: string, password: unknown): Pr
   if (problem) return { ok: false, error: problem };
   const hash = await hashPassword(pw);
   return sql.begin(async (tx) => {
-    const [row] = await tx`update admins set password_hash = ${hash} where id = ${id} returning id`;
+    const [row] = await tx`update admins set password_hash = ${hash} where id = ${id} and role <> 'viewer' returning id`;
     if (!row) return { ok: false as const, error: NOT_FOUND };
     await tx`delete from admin_sessions where admin_id = ${id}`;
     return { ok: true as const };
@@ -72,7 +72,7 @@ export async function resetPassword(sql: Sql, id: string, password: unknown): Pr
  */
 async function lockOwnersAndCheck(tx: TransactionSql, id: string): Promise<TeamResult | null> {
   const owners = await tx`select id from admins where role = 'owner' and active = true order by id for update`;
-  const target = await tx`select id, role, active from admins where id = ${id} for update`;
+  const target = await tx`select id, role, active from admins where id = ${id} and role <> 'viewer' for update`;
   const t = target[0];
   if (!t) return { ok: false, error: NOT_FOUND };
   const remaining = owners.filter((o) => String(o.id) !== id).length;
@@ -98,7 +98,7 @@ export async function changeRole(sql: Sql, id: string, role: unknown): Promise<T
       const blocked = await lockOwnersAndCheck(tx, id);
       if (blocked) return blocked;
     } else {
-      const [t] = await tx`select id from admins where id = ${id} for update`;
+      const [t] = await tx`select id from admins where id = ${id} and role <> 'viewer' for update`;
       if (!t) return { ok: false as const, error: NOT_FOUND };
     }
     await tx`update admins set role = ${role} where id = ${id}`;

@@ -73,7 +73,7 @@ Behind these:
 - **Header** shows "Log in" or "Account" from a readable `kl_in` hint cookie (no secret) and the cart count from `/api/cart/count`, so catalogue pages stay static. The real check runs on every protected page.
 
 ### Admin
-Private: no link from the store, blocked from search engines, never cached. Every page and action calls `requireAdmin()` or `requireOwner()` (`src/server/admin/guard.ts`) on the server.
+Editing is private. The login pages have a "View the admin (demo)" button for a view-only account that sees only seeded shoppers' orders. Blocked from search engines, never cached. Every page and action calls `requireAdmin()` or `requireOwner()` (`src/server/admin/guard.ts`) on the server.
 
 | Feature | Route | Who |
 |---|---|---|

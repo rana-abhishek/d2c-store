@@ -3,8 +3,9 @@ export type OrderStatus = "pending_payment" | "placed" | "packed" | "shipped" | 
 /** "kl-42" is not an order number; "KL-001042", "kl001042" and "001042" all become "KL-001042". Null when it cannot be one. */
 export function normalizeOrderNumber(input: unknown): string | null {
   if (typeof input !== "string") return null;
-  const m = /^(?:KL-?)?(\d{6})$/.exec(input.trim().toUpperCase().replace(/\s+/g, ""));
-  return m ? `KL-${m[1]}` : null;
+  const m = /^(?:(?:KL-?)?(\d{6})|SM-?(\d{4}))$/.exec(input.trim().toUpperCase().replace(/\s+/g, ""));
+  if (!m) return null;
+  return m[1] ? `KL-${m[1]}` : `SM-${m[2]}`; // SM- numbers belong to the seeded sample orders
 }
 
 /** The last 10 digits of a phone number ("+91 90000 00001" and "09000000001" both give "9000000001"), or null under 10 digits. */

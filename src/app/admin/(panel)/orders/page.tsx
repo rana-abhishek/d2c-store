@@ -12,11 +12,11 @@ type Params = { status?: string | string[]; q?: string | string[]; page?: string
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
 
 export default async function OrdersPage({ searchParams }: { searchParams: Promise<Params> }) {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const sp = await searchParams;
   const status = isListStatus(one(sp.status)) ? one(sp.status) : "";
   const q = one(sp.q).slice(0, 40);
-  const list = await listOrders({ status, q, page: Number(one(sp.page)) });
+  const list = await listOrders({ status, q, page: Number(one(sp.page)), seededOnly: admin.role === "viewer" });
   const href = (page: number) => {
     const p = new URLSearchParams();
     if (status) p.set("status", status);

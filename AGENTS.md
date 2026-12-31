@@ -17,7 +17,7 @@ Read first: `docs/decisions.md` (what was decided, why, and who decides) and the
 3. **The app's database login is limited** to its own tables in `public`. It cannot create extensions or roles.
 4. **Money and stock are decided on the server.** Placing an order reduces stock in one transaction, so the last jar cannot be sold twice. Never trust a price, discount, total or role from the browser.
 5. **Passwords** use a salted slow hash. Login, order lookup and password changes are rate limited.
-6. **Admin:** every admin page and action checks the role in the database. Removing an admin takes effect at once. The last owner cannot be removed. The first owner comes from a script, never a page. The store has no link to the admin site.
+6. **Admin:** every admin page and action checks the role in the database. Removing an admin takes effect at once. The last owner cannot be removed. The first owner comes from a script, never a page. The only way in from the store is the "View the admin (demo)" button on the login pages: a `viewer` that sees only seeded shoppers' orders, and every admin write action calls `refuseViewer()`.
 7. **Uploads:** admins only, checked by file content, images only, size limited, no SVG.
 8. **Payment is simulated.** No provider's name or logo. Card details are never stored or logged.
 9. **No messages are ever sent.** No email, SMS or WhatsApp.

@@ -14,8 +14,8 @@ const STATUS_LABEL = {
 } as const;
 
 export default async function OverviewPage() {
-  await requireAdmin();
-  const o = await getOverview();
+  const admin = await requireAdmin();
+  const o = await getOverview(undefined, admin.role === "viewer");
   const stat = "font-display text-4xl leading-tight lg:text-5xl";
   return (
     <>

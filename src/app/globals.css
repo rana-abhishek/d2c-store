@@ -47,6 +47,14 @@
     outline: 2px solid currentColor;
     outline-offset: 3px;
   }
+  /* Tailwind 4 gives buttons the arrow cursor. */
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  input:is([type="checkbox"], [type="radio"]):not(:disabled),
+  label:has(input:is([type="checkbox"], [type="radio"]):not(:disabled)) {
+    cursor: pointer;
+  }
   dialog::backdrop {
     background: transparent;
   }
