@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { SPICE_LABELS } from "@/lib/filters";
 import { formatPaise } from "@/lib/money";
+import { googleEnabled } from "@/server/auth/google";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { MAX_QTY } from "@/lib/cart";
 import type { Product } from "@/server/catalog";
@@ -72,6 +73,7 @@ export function ProductCard({ product }: { product: Product }) {
             maxQty={Math.min(MAX_QTY, size.stock)}
             next={`${href}?size=${size.id}`}
             variant="card"
+            google={googleEnabled()}
           />
         </div>
       )}

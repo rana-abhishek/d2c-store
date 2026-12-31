@@ -67,11 +67,16 @@ export async function changePassword(_prev: FormState, form: FormData): Promise<
 export async function deleteAccount(_prev: FormState, form: FormData): Promise<FormState> {
   const shopper = await requireShopper("/account/delete");
   if (await isSeededShopper(shopper.id)) return { error: SEEDED_REFUSAL };
-  const password = String(form.get("password") ?? "");
   const limit = await rateLimit(`password:shopper:${keyHash(shopper.id)}`, 10, 15 * 60);
   if (!limit.ok) return { error: SLOW_DOWN };
   const stored = await getPasswordHash(shopper.id);
-  if (!stored || !(await verifyPassword(password, stored))) return { fieldErrors: { password: "That is not your password." } };
+  if (stored) {
+    const password = String(form.get("password") ?? "");
+    if (!(await verifyPassword(password, stored))) return { fieldErrors: { password: "That is not your password." } };
+  } else if (String(form.get("confirm") ?? "").trim() !== "DELETE") {
+    // A Google-only account has no password, so typing DELETE is the confirmation.
+    return { fieldErrors: { confirm: "Type DELETE in capital letters to confirm." } };
+  }
   await deleteShopper(shopper.id);
   const jar = await cookies();
   jar.delete(SESSION_COOKIE);

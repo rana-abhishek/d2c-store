@@ -7,6 +7,7 @@ import { SampleNote } from "@/components/account/sample-shopper";
 import { outlineButton, textLink } from "@/components/account/field";
 import { ADDRESS_MAX, listAddresses } from "@/server/auth/addresses";
 import { requireShopper } from "@/server/auth/session";
+import { getPasswordHash } from "@/server/auth/shoppers";
 import { listOrders } from "@/server/orders/read";
 
 export const metadata: Metadata = { title: "Your account | Kairi Lane", robots: { index: false, follow: false } };
@@ -15,6 +16,7 @@ export default async function AccountPage() {
   const shopper = await requireShopper("/account");
   const [addresses, orders] = await Promise.all([listAddresses(shopper.id), listOrders(shopper.id, 4)]);
   const seeded = shopper.seedRole !== null;
+  const hasPassword = seeded ? false : (await getPasswordHash(shopper.id)) !== null;
   const first = shopper.name.split(" ")[0];
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
@@ -76,12 +78,14 @@ export default async function AccountPage() {
             <p className="break-words">{shopper.email}</p>
             {seeded ? <SampleNote /> : null}
             <ul className="mt-2">
-              {seeded ? null : (
+              {seeded ? null : hasPassword ? (
                 <li>
                   <Link href="/account/password" className={textLink}>
                     Change password
                   </Link>
                 </li>
+              ) : (
+                <li>You sign in with Google.</li>
               )}
               <li>
                 <form action={logout}>

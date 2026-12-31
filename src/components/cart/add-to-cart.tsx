@@ -24,6 +24,8 @@ type Props = {
   /** Where to come back to after logging in without JavaScript. */
   next: string;
   variant: "page" | "card";
+  /** Show "Continue with Google" in the login panel. */
+  google?: boolean;
 };
 
 /**
@@ -31,7 +33,7 @@ type Props = {
  * `kl_in` hint to decide, and the server checks the real session, so a stale hint just opens the panel too.
  * Without JavaScript it is a form: logged in adds the item, logged out goes to /login?next=… .
  */
-export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt, maxQty, next, variant }: Props) {
+export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt, maxQty, next, variant, google }: Props) {
   const loggedIn = useLoggedIn();
   const js = useJs();
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -66,7 +68,7 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
     announceLogin();
     close();
   };
-  const item: PanelItem = { sizeId, qty: quantity, productName, sizeLabel, pricePaise, packArt };
+  const item: PanelItem = { sizeId, qty: quantity, productName, sizeLabel, pricePaise, packArt, next };
   const step = "grid size-11 place-items-center text-[1.375rem] leading-none disabled:opacity-40";
 
   return (
@@ -138,7 +140,7 @@ export function AddToCart({ sizeId, productName, sizeLabel, pricePaise, packArt,
       </p>
     </form>
     {/* Outside the form: a form cannot sit inside another form. */}
-    {open ? <LoginPanel item={item} onClose={close} onAdded={added} /> : null}
+    {open ? <LoginPanel item={item} onClose={close} onAdded={added} google={google} /> : null}
     </>
   );
 }

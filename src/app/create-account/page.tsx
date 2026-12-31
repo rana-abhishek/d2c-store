@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CreateAccountForm } from "@/components/account/forms";
 import { NarrowPage } from "@/components/account/narrow-page";
+import { googleEnabled } from "@/server/auth/google";
 import { cleanNext } from "@/server/auth/next-path";
 import { getShopper } from "@/server/auth/session";
 
@@ -15,7 +16,7 @@ export default async function CreateAccountPage({ searchParams }: { searchParams
   const query = next === "/account" ? "" : `?next=${encodeURIComponent(next)}`;
   return (
     <NarrowPage title="Create an account" lead="It takes a moment, and your cart stays with you on any device.">
-      <CreateAccountForm next={next} />
+      <CreateAccountForm next={next} google={googleEnabled()} />
       <p className="mt-5">
         Already have one?{" "}
         <Link href={`/login${query}`} className="underline underline-offset-4">
