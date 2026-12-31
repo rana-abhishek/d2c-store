@@ -8,9 +8,11 @@ export const PAGE_SIZE = 20;
 export const LIST_STATUSES = ["placed", "packed", "shipped", "delivered", "cancelled", "payment_failed", "pending_payment"] as const;
 export const isListStatus = (v: unknown): v is OrderStatus => typeof v === "string" && (LIST_STATUSES as readonly string[]).includes(v);
 
-/** The demo viewer sees only orders of seeded shoppers, never a real person's name, phone or address. */
-export const visibleTo = (sql: Sql, seededOnly: boolean) =>
-  seededOnly ? sql`exists (select 1 from shoppers s where s.id = o.shopper_id and s.seed_role is not null)` : sql`true`;
+/**
+ * The demo viewer sees only the seeded `SM-` orders. Not "orders of seeded shoppers": anyone can sign in as the
+ * sample shopper and check out with a real name and address, and that order gets a `KL-` number.
+ */
+export const visibleTo = (sql: Sql, seededOnly: boolean) => (seededOnly ? sql`o.order_number like 'SM-%'` : sql`true`);
 
 export type OrderRow = { number: string; status: OrderStatus; recipient: string; items: number; totalPaise: number; placedAt: Date | null; createdAt: Date };
 export type OrderList = { rows: OrderRow[]; total: number; page: number; pages: number };

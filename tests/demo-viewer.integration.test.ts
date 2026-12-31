@@ -30,6 +30,7 @@ import * as products from "../src/app/admin/(panel)/products/actions";
 import { requireOwner, VIEW_ONLY } from "../src/server/admin/guard";
 import { getOrder, listOrders } from "../src/server/admin/orders";
 import { getOverview } from "../src/server/admin/overview";
+import { cancelOrder } from "../src/server/orders/cancel";
 import { listTeam, removeMember, resetPassword } from "../src/server/admin/team";
 import { freshSchema, startTestDb, type TestDb } from "./db";
 
@@ -76,13 +77,26 @@ it("signs in the viewer, refuses every write and every owner page", async () => 
   expect(await snapshot()).toBe(before);
 });
 
-it("hides real shoppers' orders from the viewer and the viewer from the team", async () => {
-  const [o] = await sql`select order_number from orders limit 1`;
-  await sql`update orders set shopper_id = null where order_number = ${o!.order_number}`;
-  expect(await getOrder(o!.order_number, sql, true)).toBeNull();
-  expect(await getOrder(o!.order_number, sql)).not.toBeNull();
-  const [all, seeded] = [await listOrders({}, sql), await listOrders({ seededOnly: true }, sql)];
-  expect(seeded.total).toBe(all.total - 1);
+it("hides a real order placed through the shared sample shopper", async () => {
+  const before = await sql`select * from product_sizes order by id`;
+  const [o] = await sql`select order_number from orders where status = 'placed' limit 1`;
+  expect(await cancelOrder(o!.order_number, "visitor", sql)).toEqual({ ok: true });
+  expect(await sql`select * from product_sizes order by id`).toEqual(before);
+
+  const counted = (await listOrders({ seededOnly: true }, sql)).total;
+  await sql`
+    insert into orders (order_number, shopper_id, email, phone, ship_recipient, ship_line1, ship_city, ship_state, ship_pin, status, payment_method, subtotal_paise, total_paise, placed_at)
+    select 'KL-123456', id, 'real@example.org', '9876543210', 'Real Person', '1 Road', 'Pune', 'Maharashtra', '411001', 'placed', 'upi', 100, 100, now()
+    from shoppers where seed_role = 'sample_shopper'`;
+  expect(await getOrder("KL-123456", sql, true)).toBeNull();
+  expect((await listOrders({ q: "9876543210", seededOnly: true }, sql)).total).toBe(0);
+  expect((await listOrders({ seededOnly: true }, sql)).total).toBe(counted);
+  expect((await getOverview(sql, true)).toPack.map((r) => r.number)).not.toContain("KL-123456");
+});
+
+it("limits the viewer to seeded orders and keeps the viewer off the team", async () => {
+  const [o] = await sql`select order_number from orders where order_number like 'SM-%' limit 1`;
+  expect(await getOrder(o!.order_number, sql, true)).not.toBeNull();
   const sum = async (s: boolean) => Object.values((await getOverview(sql, s)).byStatus).reduce((a, b) => a + b, 0);
   expect(await sum(true)).toBeLessThan(await sum(false));
 

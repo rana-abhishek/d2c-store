@@ -26,6 +26,8 @@ export async function cancelOrder(orderNumber: string, by: { shopperId: string }
     if ((o.status === "packed" && by !== "admin") || o.status === "shipped" || o.status === "delivered") return { ok: false, reason: "packed" };
     if (o.status !== "placed" && o.status !== "packed") return { ok: false, reason: "not_cancellable" };
     await sx`update orders set status = 'cancelled', cancelled_at = now() where id = ${o.id}`;
+    // Seeded `SM-` orders never took stock or a code use, so there is nothing to give back.
+    if (number.startsWith("SM-")) return { ok: true };
     await sx`
       update product_sizes s set stock = s.stock + q.qty
       from (select size_id, sum(qty)::int as qty from order_items where order_id = ${o.id} group by size_id) q
