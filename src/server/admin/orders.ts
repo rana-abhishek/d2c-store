@@ -8,17 +8,23 @@ export const PAGE_SIZE = 20;
 export const LIST_STATUSES = ["placed", "packed", "shipped", "delivered", "cancelled", "payment_failed", "pending_payment"] as const;
 export const isListStatus = (v: unknown): v is OrderStatus => typeof v === "string" && (LIST_STATUSES as readonly string[]).includes(v);
 
+/**
+ * The demo viewer sees only the seeded `SM-` orders. Not "orders of seeded shoppers": anyone can sign in as the
+ * sample shopper and check out with a real name and address, and that order gets a `KL-` number.
+ */
+export const visibleTo = (sql: Sql, seededOnly: boolean) => (seededOnly ? sql`o.order_number like 'SM-%'` : sql`true`);
+
 export type OrderRow = { number: string; status: OrderStatus; recipient: string; items: number; totalPaise: number; placedAt: Date | null; createdAt: Date };
 export type OrderList = { rows: OrderRow[]; total: number; page: number; pages: number };
 
 /** One page of orders, newest first. `q` matches an order number or the last ten digits of a phone. Pure reads. */
-export async function listOrders(opts: { status?: string; q?: string; page?: number }, sql: Sql = getSql()): Promise<OrderList> {
+export async function listOrders(opts: { status?: string; q?: string; page?: number; seededOnly?: boolean }, sql: Sql = getSql()): Promise<OrderList> {
   const status = isListStatus(opts.status) ? opts.status : null;
   const q = (opts.q ?? "").trim().slice(0, 40);
   const number = normalizeOrderNumber(q);
   const phone = lastTenDigits(q);
   const search = q && !number && !phone ? "none" : q ? "some" : "off";
-  const where = sql`where (${status}::text is null or o.status = ${status})
+  const where = sql`where ${visibleTo(sql, opts.seededOnly ?? false)} and (${status}::text is null or o.status = ${status})
     and (${search} = 'off' or (${search} = 'some' and (o.order_number = ${number} or right(regexp_replace(o.phone, '\\D', '', 'g'), 10) = ${phone})))`;
   const [{ n }] = (await sql`select count(*)::int as n from orders o ${where}`) as unknown as [{ n: number }];
   const pages = Math.max(1, Math.ceil(n / PAGE_SIZE));
@@ -49,10 +55,10 @@ export type OrderDetail = {
   items: OrderItem[];
 };
 
-export async function getOrder(rawNumber: string, sql: Sql = getSql()): Promise<OrderDetail | null> {
+export async function getOrder(rawNumber: string, sql: Sql = getSql(), seededOnly = false): Promise<OrderDetail | null> {
   const number = normalizeOrderNumber(rawNumber);
   if (!number) return null;
-  const [o] = await sql`select * from orders where order_number = ${number}`;
+  const [o] = await sql`select * from orders o where o.order_number = ${number} and ${visibleTo(sql, seededOnly)}`;
   if (!o) return null;
   const items = await sql`select * from order_items where order_id = ${o.id} order by gift_group nulls first, id`;
   const stamps: [string, Date | null][] = [

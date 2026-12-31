@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { DemoAdminForm } from "@/components/account/demo-admin";
 import { getAdmin } from "@/server/admin/session";
 import { AdminLoginForm } from "./login-form";
 
@@ -15,6 +16,7 @@ export default async function AdminLoginPage() {
       <p className="mt-2 text-muted">Only people added by the owner can log in.</p>
       <AdminLoginForm />
       <p className="mt-5">Forgot your password? Ask the owner to reset it.</p>
+      <DemoAdminForm />
     </div>
   );
 }

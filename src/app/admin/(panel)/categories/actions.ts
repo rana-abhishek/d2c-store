@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/account/state";
-import { requireAdmin } from "@/server/admin/guard";
+import { refuseViewer, requireAdmin } from "@/server/admin/guard";
 import { moveCategory, parseCategoryForm, saveCategory, setCategoryStatus, type CategoryStatus } from "@/server/admin/categories";
 
 const goLive = () => {
@@ -12,7 +12,8 @@ const goLive = () => {
 };
 
 export async function saveCategoryAction(id: string | null, _prev: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   const parsed = parseCategoryForm(form);
   const values = { name: String(form.get("name") ?? ""), hindiName: String(form.get("hindiName") ?? "") };
   if (!parsed.ok) return { error: "Fix the marked fields and save again.", fieldErrors: parsed.errors, values };
@@ -24,7 +25,8 @@ export async function saveCategoryAction(id: string | null, _prev: FormState, fo
 }
 
 export async function categoryStatusAction(id: string, to: CategoryStatus): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   if (to !== "visible" && to !== "hidden" && to !== "archived") return { error: "That status is not allowed." };
   const r = await setCategoryStatus(id, to);
   if (!r.ok) return { error: "That category no longer exists." };
@@ -33,7 +35,8 @@ export async function categoryStatusAction(id: string, to: CategoryStatus): Prom
 }
 
 export async function moveCategoryAction(id: string, dir: "up" | "down"): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   if (dir !== "up" && dir !== "down") return { error: "That direction is not allowed." };
   await moveCategory(id, dir);
   goLive();

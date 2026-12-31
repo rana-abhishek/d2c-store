@@ -72,7 +72,7 @@ export function AdminShell({
           </nav>
           <div className="mt-6 border-t border-rule px-3.5 pt-4 lg:mt-auto">
             <p className="font-semibold">{me.name}</p>
-            <p className="text-small text-muted">{me.role === "owner" ? "Owner" : "Admin"}</p>
+            <p className="text-small text-muted">{me.role === "owner" ? "Owner" : me.role === "viewer" ? "View only. Changes are not saved." : "Admin"}</p>
             <form action={adminLogout} className="mt-2">
               <button type="submit" className="min-h-11 underline underline-offset-4">
                 Log out

@@ -22,8 +22,8 @@ function Item({ i }: { i: OrderItem }) {
 }
 
 export default async function OrderPage({ params }: { params: Promise<{ number: string }> }) {
-  await requireAdmin();
-  const o = await getOrder((await params).number);
+  const admin = await requireAdmin();
+  const o = await getOrder((await params).number, undefined, admin.role === "viewer");
   if (!o) notFound();
   const next = o.status in NEXT_STATUS ? NEXT_STATUS[o.status as keyof typeof NEXT_STATUS] : null;
   const groups = [...new Set(o.items.map((i) => i.giftGroup))];

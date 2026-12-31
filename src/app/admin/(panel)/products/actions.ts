@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { FormState } from "@/components/account/state";
-import { requireAdmin } from "@/server/admin/guard";
+import { refuseViewer, requireAdmin } from "@/server/admin/guard";
 import { deleteProduct, parseProductForm, saveProduct, setProductStatus } from "@/server/admin/products";
 import { deletePhoto, uploadPhoto } from "@/server/admin/upload";
 
@@ -11,7 +11,8 @@ import { deletePhoto, uploadPhoto } from "@/server/admin/upload";
 const goLive = () => revalidatePath("/", "layout");
 
 export async function saveProductAction(id: string | null, _prev: FormState, form: FormData): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   const parsed = parseProductForm(form);
   const keep = Object.fromEntries([...form.entries()].filter(([, v]) => typeof v === "string")) as Record<string, string>;
   if (!parsed.ok) return { error: "Fix the marked fields and save again.", fieldErrors: parsed.errors, values: keep };
@@ -34,7 +35,8 @@ export async function saveProductAction(id: string | null, _prev: FormState, for
 }
 
 export async function productStatusAction(id: string, to: "draft" | "published" | "hidden"): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   if (to !== "draft" && to !== "published" && to !== "hidden") return { error: "That status is not allowed." };
   const r = await setProductStatus(id, to);
   if (!r.ok) return { error: r.error };
@@ -44,7 +46,8 @@ export async function productStatusAction(id: string, to: "draft" | "published" 
 }
 
 export async function deleteProductAction(id: string): Promise<FormState> {
-  await requireAdmin();
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   const r = await deleteProduct(id);
   if (!r.ok) return { error: r.error };
   goLive();

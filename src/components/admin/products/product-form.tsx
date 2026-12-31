@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/admin/reveal";
 import { useActionState, useState } from "react";
 import { DoneBox, ErrorBox, ErrorSummary, Field, primaryButton } from "@/components/account/field";
 import type { FormState } from "@/components/account/state";
@@ -36,7 +37,7 @@ export function ProductForm({
 
   return (
     <form action={run} noValidate encType="multipart/form-data" className="max-w-3xl">
-      {state.error ? <ErrorBox>{state.error}</ErrorBox> : null}
+      {state.error ? <Reveal on={state}><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       <ErrorSummary errors={fe} />
       {state.done ? <DoneBox>{state.done}</DoneBox> : null}
 

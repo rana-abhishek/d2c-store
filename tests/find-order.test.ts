@@ -6,6 +6,9 @@ describe("order number", () => {
   it("accepts a missing prefix, any case and spaces", () => {
     for (const v of ["KL-001042", "kl-001042", " 001042 ", "KL001042", "kl 001042"]) expect(normalizeOrderNumber(v)).toBe("KL-001042");
   });
+  it("accepts seeded sample order numbers", () => {
+    for (const v of ["SM-0001", "sm0001"]) expect(normalizeOrderNumber(v)).toBe("SM-0001");
+  });
   it("refuses anything that is not KL- plus 6 digits", () => {
     for (const v of ["KL-1042", "KL-0010422", "XX-001042", "", "KL-00104a", null, 1042]) expect(normalizeOrderNumber(v)).toBeNull();
   });
