@@ -60,7 +60,7 @@ What was decided for the Kairi Lane store, why, and who settles the rest. Agreed
 | Admins manage products, photos, categories, codes and orders | Changes go live without a developer |
 | Products can be drafted, published, hidden or deleted. A whole category can be hidden or removed | Asked for |
 | Products in past orders are archived, not erased *(call)* | Order history stays correct |
-| "Restore original store" is owner-only and also clears test orders and shoppers *(call)* | Keeps the demo tidy |
+| "Restore original store" is owner-only and also clears test orders and real shoppers, then brings back the sample shopper, fictional shoppers and sample orders, clean *(call)* | Keeps the demo tidy and the sample shopper usable |
 | "Try as sample shopper": one shared, fictional, shopper-only account *(call)* | Clients can try the cart and checkout without signing up. It cannot be deleted, have its password changed or be linked to Google, and "Restore original store" brings it back. Its shared-account note on the login page is the agreed exception to AGENTS.md invariant 11 (top banner is the only demo wording) |
 
 ## Setup

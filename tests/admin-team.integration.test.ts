@@ -26,10 +26,11 @@ import { restoreStore, saveSettings } from "../src/app/admin/(panel)/settings/ac
 import { addTeamMember, changeTeamRole, removeTeamMember, resetTeamPassword } from "../src/app/admin/(panel)/team/actions";
 import { ADMIN_COOKIE, findAdminByToken, insertAdminSession } from "../src/server/admin/session";
 import { parseSettingsForm, readSettingsValues, rupeesToPaise } from "../src/server/admin/settings-write";
+import { sampleOrders, sampleShoppers } from "../src/server/seed/sample";
 import { restoreOriginalStore } from "../src/server/admin/restore";
 import { addMember, changeRole, LAST_OWNER, removeMember, resetPassword } from "../src/server/admin/team";
 import { hashPassword, verifyPassword } from "../src/server/auth/password";
-import { applyCatalogSeed } from "../src/server/seed/apply";
+import { applyCatalogSeed, applySampleRows } from "../src/server/seed/apply";
 import { products } from "../src/server/seed/catalog";
 import { freshSchema, startTestDb, type TestDb } from "./db";
 
@@ -173,7 +174,7 @@ describe("settings", () => {
 });
 
 describe("restore original store", () => {
-  it("resets the catalogue, empties orders and shoppers, keeps admins", async () => {
+  it("resets the catalogue, replaces orders and shoppers with the sample data, keeps admins", async () => {
     await applyCatalogSeed(sql);
     const owner = await make("o@example.com", "owner");
     await make("a@example.com");
@@ -185,6 +186,16 @@ describe("restore original store", () => {
     const [order] = await sql`insert into orders (order_number, shopper_id, email, phone, ship_recipient, ship_line1, ship_city, ship_state, ship_pin, payment_method, subtotal_paise, total_paise)
       values ('KL-T1', ${shopper!.id}, 's@example.com', '9876543210', 'S', 'l', 'c', 's', '110001', 'upi', 100, 100) returning id`;
     await sql`insert into order_items (order_id, size_id, product_name, size_label, unit_price_paise, qty) values (${order!.id}, ${sz!.id}, 'P', 'L', 100, 1)`;
+    // Dirty the sample shopper (clean seed first, as migration 007 would leave it) and add a real shopper.
+    await sql.begin((tx) => applySampleRows(tx));
+    const [me0] = await sql`select id from shoppers where seed_role = 'sample_shopper'`;
+    await sql`update shoppers set password_hash = 'x' where id = ${me0!.id}`;
+    await sql`insert into shopper_sessions (shopper_id, token_hash, expires_at) values (${me0!.id}, 'h2', now() + interval '1 day')`;
+    await sql`insert into cart_lines (shopper_id, size_id, qty) values (${me0!.id}, ${sz!.id}, 2)`;
+    await sql`insert into addresses (shopper_id, recipient, phone, line1, city, state, pin) values (${me0!.id}, 'S', '5000000001', 'Extra Road', 'c', 's', '110001')`;
+    await sql`insert into orders (order_number, shopper_id, email, phone, ship_recipient, ship_line1, ship_city, ship_state, ship_pin, payment_method, subtotal_paise, total_paise)
+      values ('KL-T2', ${me0!.id}, 'sample.shopper@example.com', '5000000001', 'S', 'l', 'c', 's', '110001', 'cod', 100, 100)`;
+    await sql`insert into shoppers (email, name, password_hash) values ('real@example.com', 'R', 'x')`;
     // Edits and additions that restore must undo.
     await sql`update product_sizes set price_paise = 1, stock = 0`;
     await sql`update products set status = 'archived'`;
@@ -203,9 +214,32 @@ describe("restore original store", () => {
     expect(await sql`select 1 from categories where slug = 'extra'`).toHaveLength(0);
     expect(await sql`select 1 from discount_codes where code = 'MINE'`).toHaveLength(0);
     expect(await sql`select 1 from settings where key = 'junk'`).toHaveLength(0);
-    for (const t of ["orders", "order_items", "shoppers", "shopper_sessions", "cart_lines", "gift_boxes", "addresses"]) {
+    for (const t of ["shopper_sessions", "cart_lines", "gift_boxes"]) {
       expect(await sql.unsafe(`select 1 from ${t}`)).toHaveLength(0);
     }
+    expect(await sql`select 1 from shoppers where email in ('s@example.com', 'real@example.com')`).toHaveLength(0);
+    expect(await sql`select 1 from orders where order_number = 'KL-T1' or order_number = 'KL-T2'`).toHaveLength(0);
+    expect(await sql`select 1 from addresses where line1 = 'Extra Road'`).toHaveLength(0);
+    expect(await sql`select 1 from shoppers where seed_role is null`).toHaveLength(0);
+    const [sh] = await sql`select count(*)::int as n from shoppers`;
+    expect(sh?.n).toBe(sampleShoppers.length);
+    const [ad] = await sql`select count(*)::int as n from addresses`;
+    expect(ad?.n).toBe(sampleShoppers.reduce((n, x) => n + x.addresses.length, 0));
+    const [od] = await sql`select count(*)::int as n from orders`;
+    expect(od?.n).toBe(sampleOrders.length);
+    const [it2] = await sql`select count(*)::int as n from order_items`;
+    expect(it2?.n).toBe(sampleOrders.reduce((n, o) => n + o.items.length, 0));
+    const [me] = await sql`select id, password_hash from shoppers where seed_role = 'sample_shopper'`;
+    expect(me?.password_hash).toBeNull();
+    const mine = await sql`select order_number, status, payment_method from orders where shopper_id = ${me!.id} order by order_number`;
+    const want = sampleOrders.filter((o) => o.shopperEmail === "sample.shopper@example.com").sort((a, b) => a.orderNumber.localeCompare(b.orderNumber));
+    expect(mine.map((r) => [r.order_number, r.status, r.payment_method])).toEqual(want.map((o) => [o.orderNumber, o.status, o.method]));
+    const all = await sql`select order_number, status, payment_method from orders order by order_number`;
+    expect(all.map((r) => [r.order_number, r.status, r.payment_method])).toEqual(
+      [...sampleOrders].sort((a, b) => a.orderNumber.localeCompare(b.orderNumber)).map((o) => [o.orderNumber, o.status, o.method]),
+    );
+    const [recent] = await sql`select count(*)::int as n from orders where created_at > now() - interval '60 days' and created_at <= now()`;
+    expect(recent?.n).toBe(sampleOrders.length);
     expect(await sql`select 1 from admins`).toHaveLength(2);
     expect(await findAdminByToken(token, sql)).not.toBeNull();
   });

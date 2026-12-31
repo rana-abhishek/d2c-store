@@ -27,8 +27,9 @@ export default async function SettingsPage() {
         <section aria-labelledby="restore" className="mt-14 border-t border-rule pt-8">
           <h2 id="restore" className="text-h3">Restore original store</h2>
           <p className="mt-2">
-            Puts products, prices, stock, categories, codes and settings back to how the store started. Deletes all orders,
-            carts, gift boxes and customer accounts. Admin accounts are kept.
+            Puts products, prices, stock, categories, codes and settings back to how the store started. Replaces all
+            orders and customer accounts with the sample ones, and deletes all carts and gift boxes. Admin accounts are
+            kept.
           </p>
           <RestoreForm />
         </section>

@@ -1,5 +1,5 @@
 import type { Sql } from "postgres";
-import { applySeedRows } from "../seed/apply";
+import { applySampleRows, applySeedRows } from "../seed/apply";
 import { categories, discountCodes, products, settings } from "../seed/catalog";
 
 export const RESTORE_PHRASE = "RESTORE";
@@ -8,7 +8,9 @@ export const RESTORE_WINDOW_S = 60 * 60;
 
 /**
  * Puts the store back as first built, in one transaction: seed catalogue, prices, stock, categories, codes and
- * settings; no orders, carts, gift boxes, shoppers or shopper sessions. Admin accounts and their sessions stay.
+ * settings; then the sample data (sample shopper, fictional shoppers, their addresses and orders) as fresh as the
+ * first run, with dates relative to now. No carts, gift boxes, real shoppers or shopper sessions, and the sample
+ * shopper comes back clean (no password, cart or sessions). Admin accounts and their sessions stay.
  * Anything an admin added that is not in the seed is removed. Orders go first because order lines hold sizes.
  */
 export async function restoreOriginalStore(sql: Sql): Promise<void> {
@@ -26,6 +28,7 @@ export async function restoreOriginalStore(sql: Sql): Promise<void> {
       await tx`delete from product_sizes where product_id = (select id from products where slug = ${p.slug}) and label not in ${list(p.sizes.map((s) => s.label))}`;
     }
     await applySeedRows(tx);
+    await applySampleRows(tx); // needs the seed products and sizes, and runs after the shoppers/orders delete
     // After seed rows: seed products are back in seed categories, so no product still points at an extra one.
     await tx`delete from categories where slug not in ${list(categories.map((c) => c.slug))}`;
   });
