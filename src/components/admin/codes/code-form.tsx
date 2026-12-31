@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { ErrorSummary, Field, primaryButton } from "@/components/account/field";
+import { Reveal } from "@/components/admin/reveal";
+import { ErrorBox, ErrorSummary, Field, primaryButton } from "@/components/account/field";
 import type { FormState } from "@/components/account/state";
 import { saveCode } from "@/app/admin/(panel)/codes/actions";
 
@@ -20,6 +21,7 @@ export function CodeForm({ initial, editing }: { initial: Record<string, string>
   }, [hasErrors, state]);
   return (
     <form action={action} noValidate className="max-w-xl">
+      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       <ErrorSummary id="code-form-errors" errors={e} />
       {editing ? <input type="hidden" name="editing" value={editing} /> : null}
       <Field label="Code" name="code" required maxLength={40} defaultValue={editing ?? v("code")} readOnly={!!editing} error={e.code} hint="Saved in capital letters. Shoppers type it at checkout." autoCapitalize="characters" />

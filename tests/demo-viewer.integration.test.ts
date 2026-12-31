@@ -69,10 +69,10 @@ it("signs in the viewer, refuses every write and every owner page", async () => 
     await categories.categoryStatusAction(String(c!.id), "hidden"),
     await categories.moveCategoryAction(String(c!.id), "down"),
     await codes.saveCode({}, form({ code: "FREE", kind: "percent", value: "100" })),
+    await codes.toggleCode({}, form({ code: d!.code, active: "false" })),
     await orderActions.moveOrder({}, form({ number: o!.order_number, from: "placed", to: "packed" })),
   ];
   for (const r of results) expect(r).toEqual({ error: VIEW_ONLY });
-  await codes.toggleCode(form({ code: d!.code, active: "false" }));
   await expect(requireOwner()).rejects.toThrow("NOT_FOUND");
   expect(await snapshot()).toBe(before);
 });

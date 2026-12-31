@@ -20,8 +20,10 @@ export async function saveCode(_prev: FormState, form: FormData): Promise<FormSt
   redirect("/admin/codes");
 }
 
-export async function toggleCode(form: FormData): Promise<void> {
-  if (refuseViewer(await requireAdmin())) return;
+export async function toggleCode(_prev: FormState, form: FormData): Promise<FormState> {
+  const refused = refuseViewer(await requireAdmin());
+  if (refused) return refused;
   await setCodeActive(String(form.get("code") ?? ""), form.get("active") === "true");
   revalidatePath("/admin/codes");
+  return {};
 }

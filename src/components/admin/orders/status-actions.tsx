@@ -1,5 +1,6 @@
 "use client";
 
+import { Reveal } from "@/components/admin/reveal";
 import { useActionState } from "react";
 import { DoneBox, ErrorBox, outlineButton, primaryButton } from "@/components/account/field";
 import type { FormState } from "@/components/account/state";
@@ -30,7 +31,7 @@ export function StatusActions({ number, status, nextStatus, nextLabel, canCancel
           </button>
         ) : null}
       </div>
-      {state.error ? <ErrorBox>{state.error}</ErrorBox> : null}
+      {state.error ? <Reveal><ErrorBox>{state.error}</ErrorBox></Reveal> : null}
       {state.done ? <DoneBox>{state.done}</DoneBox> : null}
     </form>
   );
