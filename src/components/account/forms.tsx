@@ -18,19 +18,19 @@ export function LoginForm({ next }: { next: string }) {
   const [sample, sampleAction, samplePending] = useActionState(trySampleShopper, none);
   return (
     <>
-    <form action={action} noValidate>
-      <input type="hidden" name="next" value={next} />
-      {state.error ? <ErrorBox title={state.hint ? state.error : undefined}>{state.hint ?? state.error}</ErrorBox> : null}
-      <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />
-      <Field label="Password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
-      <button type="submit" disabled={pending} className={`${primaryButton} mt-7 w-full`}>
-        {pending ? "Logging in…" : "Log in"}
-      </button>
-    </form>
-    <SampleShopperForm action={sampleAction} pending={samplePending}>
-      <input type="hidden" name="next" value={next} />
-      {sample.error ? <ErrorBox>{sample.error}</ErrorBox> : null}
-    </SampleShopperForm>
+      <form action={action} noValidate>
+        <input type="hidden" name="next" value={next} />
+        {state.error ? <ErrorBox title={state.hint ? state.error : undefined}>{state.hint ?? state.error}</ErrorBox> : null}
+        <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+        <button type="submit" disabled={pending} className={`${primaryButton} mt-7 w-full`}>
+          {pending ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+      <SampleShopperForm action={sampleAction} pending={samplePending}>
+        <input type="hidden" name="next" value={next} />
+        {sample.error ? <ErrorBox>{sample.error}</ErrorBox> : null}
+      </SampleShopperForm>
     </>
   );
 }
