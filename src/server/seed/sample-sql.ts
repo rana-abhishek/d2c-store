@@ -41,7 +41,14 @@ export function renderSampleSql(): string {
     "alter table shoppers add column seed_role text check (seed_role in ('sample_shopper', 'fixture'));",
     "create unique index shoppers_one_sample_shopper_key on shoppers (seed_role) where seed_role = 'sample_shopper';",
     "",
+    sampleRowsSql(),
   ];
+  return out.join("\n");
+}
+
+/** Only the row inserts (no schema change), so "Restore original store" runs the very same statements as migration 007. */
+export function sampleRowsSql(): string {
+  const out: string[] = [];
   for (const s of sampleShoppers) {
     const rows = s.addresses.map(
       (a, i) => `    (${q(a.recipient)}, ${q(a.phone)}, ${q(a.line1)}, ${q(a.line2)}, ${q(a.city)}, ${q(a.state)}, ${q(a.pin)}, ${i === 0})`,
