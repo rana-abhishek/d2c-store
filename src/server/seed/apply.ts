@@ -1,4 +1,5 @@
 import type { Sql, TransactionSql } from "postgres";
+import { sampleRowsSql } from "./sample-sql";
 import { categories, discountCodes, products, settings } from "./catalog";
 
 /**
@@ -44,4 +45,12 @@ export async function applySeedRows(tx: TransactionSql) {
           starts_at = excluded.starts_at, ends_at = excluded.ends_at, active = excluded.active`;
     }
   }
+}
+
+/**
+ * Inserts the sample shopper, fixture shoppers, their addresses and orders (dates relative to now), using the same
+ * SQL as migration 007 so the two cannot drift. Needs the seed catalogue and an empty shoppers/orders set.
+ */
+export async function applySampleRows(tx: TransactionSql) {
+  await tx.unsafe(sampleRowsSql());
 }
