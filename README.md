@@ -101,7 +101,7 @@ Admin sessions use their own `kl_admin` cookie (path `/admin`, 12 hours) and `ad
 - **No messages are ever sent.** No email, SMS or WhatsApp. Owners hand passwords over themselves.
 - **Search engines are blocked** (`robots.txt` disallows everything, pages carry `noindex`).
 - **The data is fictional**: brand, products, prices, addresses and orders.
-- **"Restore original store"** (Admin, Settings, owner only, type `RESTORE`, 3 per hour per owner) resets the catalogue, prices, stock, categories, discount codes and settings to the seed in `src/server/seed/`, and deletes all orders, carts, gift boxes, shoppers and their sessions. Admin accounts and sessions are kept.
+- **"Restore original store"** (Admin, Settings, owner only, type `RESTORE`, 3 per hour per owner) resets the catalogue, prices, stock, categories, discount codes and settings to the seed in `src/server/seed/`, replaces all orders and shoppers with the sample ones, and deletes all carts, gift boxes and shopper sessions. Admin accounts and sessions are kept.
 - **The free database is kept awake** by the daily keep-awake job above.
 - **Analytics sends no personal data** (see [Analytics and privacy](#analytics-and-privacy)).
 
