@@ -4,6 +4,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { TrackOnMount } from "@/components/analytics/track-on-mount";
 import { CartCountSync } from "@/components/cart/count-sync";
+import { SampleNote } from "@/components/account/sample-shopper";
 import { CheckoutForm, type AddressChoice } from "@/components/checkout/checkout-form";
 import { SummaryList, type SummaryRow } from "@/components/checkout/summary";
 import { estimateDelivery } from "@/lib/delivery";
@@ -61,6 +62,7 @@ export default async function CheckoutPage() {
           to continue.
         </p>
       ) : null}
+      {shopper.seedRole === "sample_shopper" ? <SampleNote /> : null}
       <CheckoutForm
         token={randomUUID()}
         addresses={choices}

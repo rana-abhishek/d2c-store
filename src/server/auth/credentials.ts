@@ -28,7 +28,8 @@ export async function checkLogin(form: FormData): Promise<AuthResult> {
 
   const found = email && email.length <= 254 ? await findShopperForLogin(email) : null;
   // An unknown email still pays for a hash, so the two failures take the same time.
-  const ok = found ? await verifyPassword(password, found.passwordHash) : await dummyVerify(password);
+  // A seeded shopper has no password, so it fails the same way.
+  const ok = found?.passwordHash ? await verifyPassword(password, found.passwordHash) : await dummyVerify(password);
   if (!found || !ok) return { ok: false, state: { error: WRONG, hint: "Check both and try again.", values } };
   return { ok: true, shopperId: found.id };
 }

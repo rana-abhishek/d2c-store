@@ -3,6 +3,7 @@ import Link from "next/link";
 import { logout } from "./actions";
 import { OrderList } from "@/components/orders/order-row";
 import { AddressCard } from "@/components/account/address-card";
+import { SampleNote } from "@/components/account/sample-shopper";
 import { outlineButton, textLink } from "@/components/account/field";
 import { ADDRESS_MAX, listAddresses } from "@/server/auth/addresses";
 import { requireShopper } from "@/server/auth/session";
@@ -13,6 +14,7 @@ export const metadata: Metadata = { title: "Your account | Kairi Lane", robots: 
 export default async function AccountPage() {
   const shopper = await requireShopper("/account");
   const [addresses, orders] = await Promise.all([listAddresses(shopper.id), listOrders(shopper.id, 4)]);
+  const seeded = shopper.seedRole !== null;
   const first = shopper.name.split(" ")[0];
   return (
     <div className="px-gutter py-8 lg:px-gutter-lg lg:py-12">
@@ -72,12 +74,15 @@ export default async function AccountPage() {
             </h2>
             <p>{shopper.name}</p>
             <p className="break-words">{shopper.email}</p>
+            {seeded ? <SampleNote /> : null}
             <ul className="mt-2">
-              <li>
-                <Link href="/account/password" className={textLink}>
-                  Change password
-                </Link>
-              </li>
+              {seeded ? null : (
+                <li>
+                  <Link href="/account/password" className={textLink}>
+                    Change password
+                  </Link>
+                </li>
+              )}
               <li>
                 <form action={logout}>
                   <button type="submit" className={textLink}>
@@ -85,11 +90,13 @@ export default async function AccountPage() {
                   </button>
                 </form>
               </li>
-              <li>
-                <Link href="/account/delete" className={textLink}>
-                  Delete account
-                </Link>
-              </li>
+              {seeded ? null : (
+                <li>
+                  <Link href="/account/delete" className={textLink}>
+                    Delete account
+                  </Link>
+                </li>
+              )}
             </ul>
           </section>
         </div>

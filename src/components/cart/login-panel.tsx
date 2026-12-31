@@ -1,8 +1,9 @@
 "use client";
 
 import { useActionState, useEffect, useId, useRef, useState } from "react";
-import { loginAndAdd } from "@/app/cart/actions";
+import { loginAndAdd, sampleAndAdd } from "@/app/cart/actions";
 import { ErrorBox, ErrorSummary, Field, primaryButton } from "@/components/account/field";
+import { SampleShopperForm } from "@/components/account/sample-shopper";
 import { PackArt } from "@/components/product/pack-art";
 import { formatPaise } from "@/lib/money";
 import { idleAdd, type AddState } from "./state";
@@ -23,6 +24,11 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
   const [state, action, pending] = useActionState(async (prev: AddState, form: FormData) => {
     const next = await loginAndAdd(prev, form);
     // Any answer other than "log in again" means the session started, so close and show the result at the button.
+    if (next.status !== "login") onAdded(next);
+    return next;
+  }, idleAdd);
+  const [sampleState, sampleAction, samplePending] = useActionState(async (prev: AddState, form: FormData) => {
+    const next = await sampleAndAdd(prev, form);
     if (next.status !== "login") onAdded(next);
     return next;
   }, idleAdd);
@@ -119,6 +125,12 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
           {pending ? "Please wait…" : mode === "create" ? "Create account and add to cart" : "Log in and add to cart"}
         </button>
       </form>
+      <SampleShopperForm action={sampleAction} pending={samplePending}>
+        <input type="hidden" name="sizeId" value={item.sizeId} />
+        <input type="hidden" name="qty" value={item.qty} />
+        {sampleState.form?.error ? <ErrorBox>{sampleState.form.error}</ErrorBox> : null}
+        {sampleState.status === "error" ? <ErrorBox>{sampleState.message}</ErrorBox> : null}
+      </SampleShopperForm>
       </div>
       </div>
     </dialog>

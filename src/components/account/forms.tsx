@@ -4,9 +4,10 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { changePassword, deleteAccount, saveAddress } from "@/app/account/actions";
 import { createAccount } from "@/app/create-account/actions";
-import { login } from "@/app/login/actions";
+import { login, trySampleShopper } from "@/app/login/actions";
 import type { Address } from "@/server/auth/addresses";
 import { DoneBox, ErrorBox, ErrorSummary, Field, outlineButton, primaryButton } from "./field";
+import { SampleShopperForm } from "./sample-shopper";
 import type { FormState } from "./state";
 
 const none: FormState = {};
@@ -14,16 +15,23 @@ const PASSWORD_NOTE = "At least 10 characters. Please don’t reuse one from ano
 
 export function LoginForm({ next }: { next: string }) {
   const [state, action, pending] = useActionState(login, none);
+  const [sample, sampleAction, samplePending] = useActionState(trySampleShopper, none);
   return (
-    <form action={action} noValidate>
-      <input type="hidden" name="next" value={next} />
-      {state.error ? <ErrorBox title={state.hint ? state.error : undefined}>{state.hint ?? state.error}</ErrorBox> : null}
-      <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />
-      <Field label="Password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
-      <button type="submit" disabled={pending} className={`${primaryButton} mt-7 w-full`}>
-        {pending ? "Logging in…" : "Log in"}
-      </button>
-    </form>
+    <>
+      <form action={action} noValidate>
+        <input type="hidden" name="next" value={next} />
+        {state.error ? <ErrorBox title={state.hint ? state.error : undefined}>{state.hint ?? state.error}</ErrorBox> : null}
+        <Field label="Email" name="email" type="email" autoComplete="email" required maxLength={254} defaultValue={state.values?.email} />
+        <Field label="Password" name="password" type="password" autoComplete="current-password" required maxLength={200} />
+        <button type="submit" disabled={pending} className={`${primaryButton} mt-7 w-full`}>
+          {pending ? "Logging in…" : "Log in"}
+        </button>
+      </form>
+      <SampleShopperForm action={sampleAction} pending={samplePending}>
+        <input type="hidden" name="next" value={next} />
+        {sample.error ? <ErrorBox>{sample.error}</ErrorBox> : null}
+      </SampleShopperForm>
+    </>
   );
 }
 
