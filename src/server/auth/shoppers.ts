@@ -20,7 +20,7 @@ export async function createShopper(
 
 export async function findShopperForLogin(email: string, sql: Sql = getSql()) {
   const [row] = await sql`select id, password_hash from shoppers where lower(email) = ${email.toLowerCase()}`;
-  return row ? { id: String(row.id), passwordHash: row.password_hash as string } : null;
+  return row ? { id: String(row.id), passwordHash: (row.password_hash as string | null) ?? null } : null;
 }
 
 export async function getPasswordHash(shopperId: string, sql: Sql = getSql()): Promise<string | null> {

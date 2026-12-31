@@ -12,7 +12,7 @@ export const SESSION_COOKIE = "kl_session";
 export const HINT_COOKIE = "kl_in";
 export const SESSION_DAYS = 30;
 
-export type Shopper = { id: string; email: string; name: string; phone: string };
+export type Shopper = { id: string; email: string; name: string; phone: string; seedRole: string | null };
 
 function secret(): string {
   const s = process.env.SESSION_SECRET;
@@ -40,10 +40,10 @@ export async function insertSession(shopperId: string, sql: Sql = getSql()): Pro
 export async function findShopperByToken(token: string, sql: Sql = getSql()): Promise<Shopper | null> {
   if (!token || token.length > 200) return null;
   const [row] = await sql`
-    select s.id, s.email, s.name, s.phone
+    select s.id, s.email, s.name, s.phone, s.seed_role
     from shopper_sessions t join shoppers s on s.id = t.shopper_id
     where t.token_hash = ${hashToken(token)} and t.expires_at > now()`;
-  return row ? { id: String(row.id), email: row.email, name: row.name, phone: row.phone } : null;
+  return row ? { id: String(row.id), email: row.email, name: row.name, phone: row.phone, seedRole: row.seed_role ?? null } : null;
 }
 
 export async function deleteSessionByToken(token: string, sql: Sql = getSql()): Promise<void> {

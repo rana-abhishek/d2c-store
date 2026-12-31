@@ -10,6 +10,7 @@ import { checkPassword, hashPassword, verifyPassword } from "@/server/auth/passw
 import { rateLimit } from "@/server/auth/rate-limit";
 import { currentToken, deleteOtherSessions, endSession, HINT_COOKIE, requireShopper, SESSION_COOKIE } from "@/server/auth/session";
 import { deleteShopper, getPasswordHash, setPasswordHash } from "@/server/auth/shoppers";
+import { isSeededShopper, SEEDED_REFUSAL } from "@/server/auth/sample-shopper";
 import { parseAddress } from "@/server/auth/validate";
 
 export async function logout(): Promise<void> {
@@ -48,6 +49,7 @@ const SLOW_DOWN = "Too many tries. Please wait a few minutes and try again.";
 
 export async function changePassword(_prev: FormState, form: FormData): Promise<FormState> {
   const shopper = await requireShopper("/account/password");
+  if (await isSeededShopper(shopper.id)) return { error: SEEDED_REFUSAL };
   const current = String(form.get("current") ?? "");
   const next = String(form.get("next") ?? "");
   const limit = await rateLimit(`password:shopper:${keyHash(shopper.id)}`, 10, 15 * 60);
@@ -64,6 +66,7 @@ export async function changePassword(_prev: FormState, form: FormData): Promise<
 
 export async function deleteAccount(_prev: FormState, form: FormData): Promise<FormState> {
   const shopper = await requireShopper("/account/delete");
+  if (await isSeededShopper(shopper.id)) return { error: SEEDED_REFUSAL };
   const password = String(form.get("password") ?? "");
   const limit = await rateLimit(`password:shopper:${keyHash(shopper.id)}`, 10, 15 * 60);
   if (!limit.ok) return { error: SLOW_DOWN };

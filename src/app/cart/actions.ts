@@ -6,6 +6,7 @@ import type { AddState, CodeState } from "@/components/cart/state";
 import { checkLogin, checkSignup } from "@/server/auth/credentials";
 import { rateLimit } from "@/server/auth/rate-limit";
 import { cleanNext } from "@/server/auth/next-path";
+import { signInAsSampleShopper } from "@/server/auth/sample-shopper";
 import { getShopper, startSession } from "@/server/auth/session";
 import { addToCart, cartCount, getCart, removeLine, setLineQty, type AddResult } from "@/server/cart";
 import { checkCode, CODE_MAX_LENGTH, findCode, normalizeCode, saveCode } from "@/server/discount";
@@ -39,6 +40,13 @@ export async function loginAndAdd(_prev: AddState, form: FormData): Promise<AddS
   const result = form.get("mode") === "create" ? await checkSignup(form) : await checkLogin(form);
   if (!result.ok) return { status: "login", form: result.state };
   await startSession(result.shopperId);
+  return added(result.shopperId, await addToCart(result.shopperId, form.get("sizeId"), form.get("qty")));
+}
+
+/** The login panel's "Try as sample shopper": starts the shared demo session, then adds the item as usual. */
+export async function sampleAndAdd(_prev: AddState, form: FormData): Promise<AddState> {
+  const result = await signInAsSampleShopper();
+  if (!result.ok) return { status: "login", form: { error: result.error } };
   return added(result.shopperId, await addToCart(result.shopperId, form.get("sizeId"), form.get("qty")));
 }
 
