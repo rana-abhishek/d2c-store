@@ -33,7 +33,7 @@ export function AddressCard({ address: a }: { address: Address }) {
         {a.isDefault ? null : (
           <form action={makeDefaultAddress}>
             <input type="hidden" name="id" value={a.id} />
-            <button type="submit" className={textLink} aria-label={`Make the address for ${a.recipient} the default`}>
+            <button type="submit" className={textLink} aria-label={`Make default: address for ${a.recipient}`}>
               Make default
             </button>
           </form>
