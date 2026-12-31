@@ -7,17 +7,20 @@ import { createAccount } from "@/app/create-account/actions";
 import { login, trySampleShopper } from "@/app/login/actions";
 import type { Address } from "@/server/auth/addresses";
 import { DoneBox, ErrorBox, ErrorSummary, Field, outlineButton, primaryButton } from "./field";
+import { GoogleSignIn } from "./google-button";
 import { SampleShopperForm } from "./sample-shopper";
 import type { FormState } from "./state";
 
 const none: FormState = {};
 const PASSWORD_NOTE = "At least 10 characters. Please don’t reuse one from another site.";
 
-export function LoginForm({ next }: { next: string }) {
+export function LoginForm({ next, google, notice }: { next: string; google?: boolean; notice?: string }) {
   const [state, action, pending] = useActionState(login, none);
   const [sample, sampleAction, samplePending] = useActionState(trySampleShopper, none);
   return (
     <>
+      {notice ? <ErrorBox>{notice}</ErrorBox> : null}
+      {google ? <GoogleSignIn next={next} /> : null}
       <form action={action} noValidate>
         <input type="hidden" name="next" value={next} />
         {state.error ? <ErrorBox title={state.hint ? state.error : undefined}>{state.hint ?? state.error}</ErrorBox> : null}
@@ -35,10 +38,12 @@ export function LoginForm({ next }: { next: string }) {
   );
 }
 
-export function CreateAccountForm({ next }: { next: string }) {
+export function CreateAccountForm({ next, google }: { next: string; google?: boolean }) {
   const [state, action, pending] = useActionState(createAccount, none);
   const e = state.fieldErrors ?? {};
   return (
+    <>
+    {google ? <GoogleSignIn next={next} /> : null}
     <form action={action} noValidate>
       <input type="hidden" name="next" value={next} />
       {state.error ? <ErrorBox>{state.error}</ErrorBox> : null}
@@ -60,6 +65,7 @@ export function CreateAccountForm({ next }: { next: string }) {
         {pending ? "Creating…" : "Create account"}
       </button>
     </form>
+    </>
   );
 }
 
@@ -113,13 +119,17 @@ export function ChangePasswordForm() {
   );
 }
 
-export function DeleteAccountForm() {
+export function DeleteAccountForm({ googleOnly }: { googleOnly?: boolean }) {
   const [state, action, pending] = useActionState(deleteAccount, none);
   return (
     <form action={action} noValidate>
       {state.error ? <ErrorBox>{state.error}</ErrorBox> : null}
       <ErrorSummary errors={state.fieldErrors} />
-      <Field label="Your password" name="password" type="password" autoComplete="current-password" required maxLength={200} error={state.fieldErrors?.password} />
+      {googleOnly ? (
+        <Field label="Type DELETE to confirm" name="confirm" autoComplete="off" required maxLength={20} error={state.fieldErrors?.confirm} />
+      ) : (
+        <Field label="Your password" name="password" type="password" autoComplete="current-password" required maxLength={200} error={state.fieldErrors?.password} />
+      )}
       <div className="mt-7 flex flex-wrap items-center gap-3">
         <button type="submit" disabled={pending} className="inline-flex min-h-12 items-center justify-center rounded-pill bg-[#B3261E] px-8 py-3 text-[1.1875rem] font-semibold text-white disabled:opacity-60">
           {pending ? "Deleting…" : "Delete my account"}

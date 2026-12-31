@@ -3,6 +3,7 @@ import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TrackOnMount } from "@/components/analytics/track-on-mount";
+import { googleEnabled } from "@/server/auth/google";
 import { AddToCart } from "@/components/cart/add-to-cart";
 import { PinCheck } from "@/components/product/pin-check";
 import { PackArt } from "@/components/product/pack-art";
@@ -43,7 +44,8 @@ export default async function ProductPage({ params, searchParams }: Props) {
   const { category, product: slug } = await params;
   const product = await load(category, slug);
   if (!product) notFound();
-  const size = pickSize(product.sizes, (await searchParams).size);
+  const query = await searchParams;
+  const size = pickSize(product.sizes, query.size);
   const basePath = `/shop/${product.categorySlug}/${product.slug}`;
   const soldOut = !size || size.stock <= 0;
   return (
@@ -82,6 +84,14 @@ export default async function ProductPage({ params, searchParams }: Props) {
             </>
           ) : null}
           <div className="mt-6">
+            {query.added === "1" ? (
+              <p role="status" className="mb-3 flex flex-wrap items-center gap-x-3 rounded-lg bg-blush px-5 py-4 text-small">
+                Added to your cart.
+                <Link href="/cart" prefetch={false} className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4">
+                  View cart
+                </Link>
+              </p>
+            ) : null}
             {size && !soldOut ? (
               <AddToCart
                 key={size.id}
@@ -93,6 +103,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 maxQty={Math.min(MAX_QTY, size.stock)}
                 next={`${basePath}?size=${size.id}`}
                 variant="page"
+                google={googleEnabled()}
               />
             ) : (
               <>

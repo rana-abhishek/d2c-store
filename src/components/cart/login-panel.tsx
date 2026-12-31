@@ -3,12 +3,13 @@
 import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { loginAndAdd, sampleAndAdd } from "@/app/cart/actions";
 import { ErrorBox, ErrorSummary, Field, primaryButton } from "@/components/account/field";
+import { GoogleSignIn } from "@/components/account/google-button";
 import { SampleShopperForm } from "@/components/account/sample-shopper";
 import { PackArt } from "@/components/product/pack-art";
 import { formatPaise } from "@/lib/money";
 import { idleAdd, type AddState } from "./state";
 
-export type PanelItem = { sizeId: string; qty: number; productName: string; sizeLabel: string; pricePaise: number; packArt: string };
+export type PanelItem = { sizeId: string; qty: number; productName: string; sizeLabel: string; pricePaise: number; packArt: string; next: string };
 
 const PASSWORD_NOTE = "At least 10 characters. Please don’t reuse one from another site.";
 
@@ -17,7 +18,7 @@ const PASSWORD_NOTE = "At least 10 characters. Please don’t reuse one from ano
  * a bottom sheet on phones. One server action logs in or creates the account and then adds the item, so the shopper
  * stays on the page. Rendered only while open. The parent puts focus back on its button when `onClose` runs.
  */
-export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClose: () => void; onAdded: (s: AddState) => void }) {
+export function LoginPanel({ item, onClose, onAdded, google }: { item: PanelItem; onClose: () => void; onAdded: (s: AddState) => void; google?: boolean }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [mode, setMode] = useState<"login" | "create">("login");
   const titleId = useId();
@@ -101,6 +102,14 @@ export function LoginPanel({ item, onClose, onAdded }: { item: PanelItem; onClos
         {tab("create", "Create account")}
       </div>
       <div id={`${titleId}-panel`} role="tabpanel" aria-labelledby={`${titleId}-${mode}`}>
+      {google ? (
+        <div className="mt-5">
+          <GoogleSignIn next={item.next} method="post">
+            <input type="hidden" name="sizeId" value={item.sizeId} />
+            <input type="hidden" name="qty" value={item.qty} />
+          </GoogleSignIn>
+        </div>
+      ) : null}
       <form action={action} noValidate>
         <input type="hidden" name="mode" value={mode} />
         <input type="hidden" name="sizeId" value={item.sizeId} />

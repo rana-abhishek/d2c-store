@@ -14,7 +14,7 @@ export const SESSION_DAYS = 30;
 
 export type Shopper = { id: string; email: string; name: string; phone: string; seedRole: string | null };
 
-function secret(): string {
+export function secret(): string {
   const s = process.env.SESSION_SECRET;
   if (s && s.length >= 32) return s;
   // Fail closed: a real deployment never signs sessions with a missing or weak key.

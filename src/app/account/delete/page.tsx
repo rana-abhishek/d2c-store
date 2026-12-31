@@ -4,6 +4,7 @@ import Link from "next/link";
 import { outlineButton } from "@/components/account/field";
 import { NarrowPage } from "@/components/account/narrow-page";
 import { requireShopper } from "@/server/auth/session";
+import { getPasswordHash } from "@/server/auth/shoppers";
 
 export const metadata: Metadata = { title: "Delete account | Kairi Lane", robots: { index: false, follow: false } };
 
@@ -18,9 +19,13 @@ export default async function DeleteAccountPage() {
       </NarrowPage>
     );
   }
+  const googleOnly = (await getPasswordHash(shopper.id)) === null;
   return (
-    <NarrowPage title="Delete your account" lead="This removes your details, saved addresses and cart for good. It cannot be undone. Enter your password to confirm.">
-      <DeleteAccountForm />
+    <NarrowPage
+      title="Delete your account"
+      lead={`This removes your details, saved addresses and cart for good. It cannot be undone. ${googleOnly ? "Type DELETE to confirm." : "Enter your password to confirm."}`}
+    >
+      <DeleteAccountForm googleOnly={googleOnly} />
     </NarrowPage>
   );
 }

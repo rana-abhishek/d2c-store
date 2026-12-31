@@ -259,6 +259,7 @@ Names only. Never put values in the repo.
 | `MIGRATION_DATABASE_URL` | `npm run db:migrate` only (direct or session pooler URL) | Yes |
 | `TEST_DATABASE_URL` | Throwaway Postgres for tests. CI provides it; when empty locally, `embedded-postgres` starts | Yes |
 | `SESSION_SECRET` | Keys the session token hash (32 or more characters; required in production) | Yes |
+| `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | "Continue with Google" (Supabase Auth, server side only). Both must be set, or the button is hidden everywhere | Optional |
 | `CRON_SECRET` | Protecting scheduled jobs (Vercel Cron sends it as a bearer token) | Yes |
 | `BLOB_READ_WRITE_TOKEN` | Vercel Blob store for product photos (admin upload). Without it the product form says upload is not set up | Optional locally |
 | `NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST` | Analytics (PostHog). Both must be set, or nothing loads | Yes |

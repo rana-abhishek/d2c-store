@@ -62,6 +62,10 @@ What was decided for the Kairi Lane store, why, and who settles the rest. Agreed
 | Products in past orders are archived, not erased *(call)* | Order history stays correct |
 | "Restore original store" is owner-only and also clears test orders and real shoppers, then brings back the sample shopper, fictional shoppers and sample orders, clean *(call)* | Keeps the demo tidy and the sample shopper usable |
 | "Try as sample shopper": one shared, fictional, shopper-only account *(call)* | Clients can try the cart and checkout without signing up. It cannot be deleted, have its password changed or be linked to Google, and "Restore original store" brings it back. Its shared-account note on the login page is the agreed exception to AGENTS.md invariant 11 (top banner is the only demo wording) |
+| Google sign-in beside email and password; Supabase Auth is used only for the Google step and the app keeps its own session *(call)* | No second login system to run, and the store's own cookie and session table stay as they are |
+| The same verified Google email takes over an existing password account: its password is removed and other devices are signed out *(call)* | Store emails are never verified, so a stranger could have signed up with someone else's email. Cart, addresses and orders stay on the same account |
+| Sample and seeded accounts cannot be linked to Google; Google sign-in is for shoppers only and admin login is unchanged *(call)* | A shared demo account must not be taken over, and admins keep their own separate login |
+| Facebook sign-in left out *(call)* | Google covers the need |
 
 ## Setup
 | Decision | Why |
