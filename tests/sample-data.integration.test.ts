@@ -1,7 +1,9 @@
-import { readFileSync } from "node:fs";
+import { copyFileSync, mkdtempSync, readdirSync, readFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { Sql } from "postgres";
 import { afterAll, beforeAll, expect, it } from "vitest";
+import { migrate } from "../src/server/migrate";
 import { priceCart } from "../src/server/cart";
 import { discountCodes, settings } from "../src/server/seed/catalog";
 import { sampleOrders, sampleShoppers } from "../src/server/seed/sample";
@@ -149,4 +151,23 @@ it("leaves a real shopper and order alone", async () => {
   await sql.unsafe(text);
   expect(await snap()).toBe(before);
   expect((await sql`select seed_role from shoppers where id = ${shopper!.id}`)[0]!.seed_role).toBeNull();
+});
+
+it("does not attach sample orders to a real account that already uses a sample email", async () => {
+  // Rebuild the schema up to migration 006, add a real shopper with a sample email, then apply 007.
+  const dir = mkdtempSync(join(tmpdir(), "migrations-"));
+  for (const f of readdirSync(join(process.cwd(), "db", "migrations")).filter((f) => f < "007")) {
+    copyFileSync(join(process.cwd(), "db", "migrations", f), join(dir, f));
+  }
+  await sql.unsafe("drop schema public cascade; create schema public;");
+  await migrate(sql, dir);
+  await sql`insert into shoppers (email, name, phone, password_hash) values ('asha.demo@example.com', 'Real Asha', '9876543210', 'hash')`;
+  await migrate(sql);
+  const [real] = await sql`select id, seed_role, name from shoppers where email = 'asha.demo@example.com'`;
+  expect(real!.seed_role).toBeNull();
+  expect(real!.name).toBe("Real Asha");
+  expect((await sql`select 1 from orders where shopper_id = ${real!.id}`).length).toBe(0);
+  expect((await sql`select 1 from addresses where shopper_id = ${real!.id}`).length).toBe(0);
+  // Everyone else still gets their orders.
+  expect(await count("orders")).toBe(sampleOrders.filter((o) => o.shopperEmail !== "asha.demo@example.com").length);
 });

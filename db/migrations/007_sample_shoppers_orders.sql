@@ -1,6 +1,6 @@
 -- GENERATED from src/server/seed/sample.ts by scripts/gen-seed-sql.mts. Do not edit by hand.
 -- Fictional shoppers, addresses and orders (emails @example.com, no passwords, order numbers SM-xxxx).
--- Adds rows only: every insert is `on conflict do nothing`, and stock and discount counters are not touched.
+-- Adds rows only: orders attach only to shoppers this file created (seed_role is set), and every insert is `on conflict do nothing`, and stock and discount counters are not touched.
 -- A test fails if this file and the TypeScript data drift apart.
 
 alter table shoppers add column seed_role text check (seed_role in ('sample_shopper', 'fixture'));
@@ -138,7 +138,7 @@ with o as (
   select 'SM-0001', s.id, s.email, '5000000001', 'Sample Shopper', '14 Example Lane', 'Near Sample Park', 'Pune', 'Maharashtra', '411001',
     'delivered', 'upi', 'SIM-UPI-00S5', 80000, 0, 7900, 87900, null,
     now() - interval '55020 minutes', now() - interval '55017 minutes', now() - interval '53817 minutes', now() - interval '52257 minutes', now() - interval '48657 minutes', null, null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -159,7 +159,7 @@ with o as (
   select 'SM-0002', s.id, s.email, '5000000001', 'Sample Shopper', '14 Example Lane', 'Near Sample Park', 'Pune', 'Maharashtra', '411001',
     'delivered', 'card', 'SIM-CARD-06W4', 112000, 11200, 0, 100800, 'WELCOME10',
     now() - interval '31860 minutes', now() - interval '31857 minutes', now() - interval '30657 minutes', now() - interval '29097 minutes', now() - interval '25497 minutes', null, null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -181,7 +181,7 @@ with o as (
   select 'SM-0003', s.id, s.email, '5000000001', 'Sample Shopper', '7 Imaginary Heights, Flat 3B', '', 'Bengaluru', 'Karnataka', '560001',
     'shipped', 'netbanking', 'SIM-NETBANKING-0D03', 76000, 0, 7900, 83900, null,
     now() - interval '9060 minutes', now() - interval '9057 minutes', now() - interval '7857 minutes', now() - interval '6297 minutes', null, null, null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -202,7 +202,7 @@ with o as (
   select 'SM-0004', s.id, s.email, '5000000001', 'Sample Shopper', '14 Example Lane', 'Near Sample Park', 'Pune', 'Maharashtra', '411001',
     'packed', 'cod', 'SIM-COD-0J42', 98000, 0, 7900, 105900, null,
     now() - interval '4440 minutes', now() - interval '4437 minutes', now() - interval '3237 minutes', null, null, null, null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -223,7 +223,7 @@ with o as (
   select 'SM-0005', s.id, s.email, '5000000001', 'Sample Shopper', '7 Imaginary Heights, Flat 3B', '', 'Bengaluru', 'Karnataka', '560001',
     'placed', 'upi', 'SIM-UPI-0P81', 248000, 15000, 0, 233000, 'FLAT150',
     now() - interval '1680 minutes', now() - interval '1677 minutes', null, null, null, null, null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -245,7 +245,7 @@ with o as (
   select 'SM-0006', s.id, s.email, '5000000001', 'Sample Shopper', '14 Example Lane', 'Near Sample Park', 'Pune', 'Maharashtra', '411001',
     'cancelled', 'card', 'SIM-CARD-0VC0', 34000, 0, 7900, 41900, null,
     now() - interval '17640 minutes', now() - interval '17637 minutes', null, null, null, now() - interval '17337 minutes', null
-  from shoppers s where s.email = 'sample.shopper@example.com'
+  from shoppers s where s.email = 'sample.shopper@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -265,7 +265,7 @@ with o as (
   select 'SM-0007', s.id, s.email, '5000000002', 'Asha Demo', '21 Fictional Road', '', 'Mumbai', 'Maharashtra', '400001',
     'delivered', 'upi', 'SIM-UPI-11FZ', 122000, 0, 0, 122000, null,
     now() - interval '59100 minutes', now() - interval '59097 minutes', now() - interval '57897 minutes', now() - interval '56337 minutes', now() - interval '52737 minutes', null, null
-  from shoppers s where s.email = 'asha.demo@example.com'
+  from shoppers s where s.email = 'asha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -286,7 +286,7 @@ with o as (
   select 'SM-0008', s.id, s.email, '5000000002', 'Asha Demo', '21 Fictional Road', '', 'Mumbai', 'Maharashtra', '400001',
     'delivered', 'cod', 'SIM-COD-17JY', 80000, 0, 7900, 87900, null,
     now() - interval '36540 minutes', now() - interval '36537 minutes', now() - interval '35337 minutes', now() - interval '33777 minutes', now() - interval '30177 minutes', null, null
-  from shoppers s where s.email = 'asha.demo@example.com'
+  from shoppers s where s.email = 'asha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -307,7 +307,7 @@ with o as (
   select 'SM-0009', s.id, s.email, '5000000002', 'Asha Demo', '21 Fictional Road', '', 'Mumbai', 'Maharashtra', '400001',
     'placed', 'card', 'SIM-CARD-1DNX', 101000, 10100, 7900, 98800, 'WELCOME10',
     now() - interval '2940 minutes', now() - interval '2937 minutes', null, null, null, null, null
-  from shoppers s where s.email = 'asha.demo@example.com'
+  from shoppers s where s.email = 'asha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -328,7 +328,7 @@ with o as (
   select 'SM-0010', s.id, s.email, '5000000003', 'Bharat Demo', '3 Make-Believe Marg', 'Sector 9', 'Gurugram', 'Haryana', '122001',
     'delivered', 'netbanking', 'SIM-NETBANKING-1JRW', 99000, 0, 7900, 106900, null,
     now() - interval '48000 minutes', now() - interval '47997 minutes', now() - interval '46797 minutes', now() - interval '45237 minutes', now() - interval '41637 minutes', null, null
-  from shoppers s where s.email = 'bharat.demo@example.com'
+  from shoppers s where s.email = 'bharat.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -350,7 +350,7 @@ with o as (
   select 'SM-0011', s.id, s.email, '5000000003', 'Bharat Demo', '88 Pretend Street', '', 'New Delhi', 'Delhi', '110001',
     'shipped', 'upi', 'SIM-UPI-1PVV', 189000, 0, 0, 189000, null,
     now() - interval '7380 minutes', now() - interval '7377 minutes', now() - interval '6177 minutes', now() - interval '4617 minutes', null, null, null
-  from shoppers s where s.email = 'bharat.demo@example.com'
+  from shoppers s where s.email = 'bharat.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -371,7 +371,7 @@ with o as (
   select 'SM-0012', s.id, s.email, '5000000003', 'Bharat Demo', '3 Make-Believe Marg', 'Sector 9', 'Gurugram', 'Haryana', '122001',
     'payment_failed', 'card', 'SIM-CARD-1VZU', 200000, 0, 0, 200000, null,
     now() - interval '6120 minutes', null, null, null, null, null, now() - interval '6119 minutes'
-  from shoppers s where s.email = 'bharat.demo@example.com'
+  from shoppers s where s.email = 'bharat.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -391,7 +391,7 @@ with o as (
   select 'SM-0013', s.id, s.email, '5000000004', 'Chitra Demo', '5 Sample Colony', '', 'Chennai', 'Tamil Nadu', '600001',
     'delivered', 'upi', 'SIM-UPI-223T', 90000, 0, 7900, 97900, null,
     now() - interval '43320 minutes', now() - interval '43317 minutes', now() - interval '42117 minutes', now() - interval '40557 minutes', now() - interval '36957 minutes', null, null
-  from shoppers s where s.email = 'chitra.demo@example.com'
+  from shoppers s where s.email = 'chitra.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -413,7 +413,7 @@ with o as (
   select 'SM-0014', s.id, s.email, '5000000004', 'Chitra Demo', '5 Sample Colony', '', 'Chennai', 'Tamil Nadu', '600001',
     'cancelled', 'upi', 'SIM-UPI-287S', 46000, 0, 7900, 53900, null,
     now() - interval '24720 minutes', now() - interval '24717 minutes', null, null, null, now() - interval '24417 minutes', null
-  from shoppers s where s.email = 'chitra.demo@example.com'
+  from shoppers s where s.email = 'chitra.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -433,7 +433,7 @@ with o as (
   select 'SM-0015', s.id, s.email, '5000000004', 'Chitra Demo', '5 Sample Colony', '', 'Chennai', 'Tamil Nadu', '600001',
     'packed', 'card', 'SIM-CARD-2EBR', 173000, 15000, 0, 158000, 'FLAT150',
     now() - interval '3300 minutes', now() - interval '3297 minutes', now() - interval '2097 minutes', null, null, null, null
-  from shoppers s where s.email = 'chitra.demo@example.com'
+  from shoppers s where s.email = 'chitra.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -455,7 +455,7 @@ with o as (
   select 'SM-0016', s.id, s.email, '5000000005', 'Dev Demo', '42 Placeholder Path', 'Opposite Test Garden', 'Jaipur', 'Rajasthan', '302001',
     'delivered', 'cod', 'SIM-COD-2KFQ', 85000, 0, 7900, 92900, null,
     now() - interval '52200 minutes', now() - interval '52197 minutes', now() - interval '50997 minutes', now() - interval '49437 minutes', now() - interval '45837 minutes', null, null
-  from shoppers s where s.email = 'dev.demo@example.com'
+  from shoppers s where s.email = 'dev.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -476,7 +476,7 @@ with o as (
   select 'SM-0017', s.id, s.email, '5000000005', 'Dev Demo', '42 Placeholder Path', 'Opposite Test Garden', 'Jaipur', 'Rajasthan', '302001',
     'pending_payment', 'netbanking', null, 90000, 0, 7900, 97900, null,
     now() - interval '60 minutes', null, null, null, null, null, null
-  from shoppers s where s.email = 'dev.demo@example.com'
+  from shoppers s where s.email = 'dev.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -497,7 +497,7 @@ with o as (
   select 'SM-0018', s.id, s.email, '5000000005', 'Dev Demo', '42 Placeholder Path', 'Opposite Test Garden', 'Jaipur', 'Rajasthan', '302001',
     'shipped', 'cod', 'SIM-COD-2WNO', 76000, 0, 7900, 83900, null,
     now() - interval '10380 minutes', now() - interval '10377 minutes', now() - interval '9177 minutes', now() - interval '7617 minutes', null, null, null
-  from shoppers s where s.email = 'dev.demo@example.com'
+  from shoppers s where s.email = 'dev.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -518,7 +518,7 @@ with o as (
   select 'SM-0019', s.id, s.email, '5000000006', 'Esha Demo', '16 Unreal Enclave', 'Block C', 'Kolkata', 'West Bengal', '700001',
     'delivered', 'card', 'SIM-CARD-32RN', 94000, 9400, 7900, 92500, 'WELCOME10',
     now() - interval '40500 minutes', now() - interval '40497 minutes', now() - interval '39297 minutes', now() - interval '37737 minutes', now() - interval '34137 minutes', null, null
-  from shoppers s where s.email = 'esha.demo@example.com'
+  from shoppers s where s.email = 'esha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -540,7 +540,7 @@ with o as (
   select 'SM-0020', s.id, s.email, '5000000006', 'Esha Demo', '9 Notional Nagar', '', 'Hyderabad', 'Telangana', '500001',
     'placed', 'upi', 'SIM-UPI-38VM', 62000, 0, 7900, 69900, null,
     now() - interval '300 minutes', now() - interval '297 minutes', null, null, null, null, null
-  from shoppers s where s.email = 'esha.demo@example.com'
+  from shoppers s where s.email = 'esha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -561,7 +561,7 @@ with o as (
   select 'SM-0021', s.id, s.email, '5000000006', 'Esha Demo', '9 Notional Nagar', '', 'Hyderabad', 'Telangana', '500001',
     'payment_failed', 'netbanking', 'SIM-NETBANKING-3EZL', 68000, 0, 7900, 75900, null,
     now() - interval '13080 minutes', null, null, null, null, null, now() - interval '13079 minutes'
-  from shoppers s where s.email = 'esha.demo@example.com'
+  from shoppers s where s.email = 'esha.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -581,7 +581,7 @@ with o as (
   select 'SM-0022', s.id, s.email, '5000000007', 'Farhan Demo', '27 Test Bazaar Road', '', 'Lucknow', 'Uttar Pradesh', '226001',
     'delivered', 'upi', 'SIM-UPI-3L3K', 151000, 0, 0, 151000, null,
     now() - interval '29220 minutes', now() - interval '29217 minutes', now() - interval '28017 minutes', now() - interval '26457 minutes', now() - interval '22857 minutes', null, null
-  from shoppers s where s.email = 'farhan.demo@example.com'
+  from shoppers s where s.email = 'farhan.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -605,7 +605,7 @@ with o as (
   select 'SM-0023', s.id, s.email, '5000000007', 'Farhan Demo', '27 Test Bazaar Road', '', 'Lucknow', 'Uttar Pradesh', '226001',
     'cancelled', 'cod', 'SIM-COD-3R7J', 36000, 0, 7900, 43900, null,
     now() - interval '20220 minutes', now() - interval '20217 minutes', null, null, null, now() - interval '19917 minutes', null
-  from shoppers s where s.email = 'farhan.demo@example.com'
+  from shoppers s where s.email = 'farhan.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -625,7 +625,7 @@ with o as (
   select 'SM-0024', s.id, s.email, '5000000008', 'Gauri Demo', '61 Dummy Gardens', '', 'Ahmedabad', 'Gujarat', '380001',
     'delivered', 'netbanking', 'SIM-NETBANKING-3XBI', 190000, 0, 0, 190000, null,
     now() - interval '57840 minutes', now() - interval '57837 minutes', now() - interval '56637 minutes', now() - interval '55077 minutes', now() - interval '51477 minutes', null, null
-  from shoppers s where s.email = 'gauri.demo@example.com'
+  from shoppers s where s.email = 'gauri.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -646,7 +646,7 @@ with o as (
   select 'SM-0025', s.id, s.email, '5000000008', 'Gauri Demo', '61 Dummy Gardens', '', 'Ahmedabad', 'Gujarat', '380001',
     'shipped', 'card', 'SIM-CARD-43FH', 142000, 0, 0, 142000, null,
     now() - interval '6240 minutes', now() - interval '6237 minutes', now() - interval '5037 minutes', now() - interval '3477 minutes', null, null, null
-  from shoppers s where s.email = 'gauri.demo@example.com'
+  from shoppers s where s.email = 'gauri.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -667,7 +667,7 @@ with o as (
   select 'SM-0026', s.id, s.email, '5000000008', 'Gauri Demo', '61 Dummy Gardens', '', 'Ahmedabad', 'Gujarat', '380001',
     'pending_payment', 'upi', null, 29000, 0, 7900, 36900, null,
     now() - interval '1800 minutes', null, null, null, null, null, null
-  from shoppers s where s.email = 'gauri.demo@example.com'
+  from shoppers s where s.email = 'gauri.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -687,7 +687,7 @@ with o as (
   select 'SM-0027', s.id, s.email, '5000000009', 'Harsh Demo', '12 Imaginary Chowk', 'Behind Sample Mall', 'Bhopal', 'Madhya Pradesh', '462001',
     'delivered', 'cod', 'SIM-COD-4FNF', 92000, 0, 7900, 99900, null,
     now() - interval '37740 minutes', now() - interval '37737 minutes', now() - interval '36537 minutes', now() - interval '34977 minutes', now() - interval '31377 minutes', null, null
-  from shoppers s where s.email = 'harsh.demo@example.com'
+  from shoppers s where s.email = 'harsh.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -708,7 +708,7 @@ with o as (
   select 'SM-0028', s.id, s.email, '5000000009', 'Harsh Demo', '12 Imaginary Chowk', 'Behind Sample Mall', 'Bhopal', 'Madhya Pradesh', '462001',
     'packed', 'upi', 'SIM-UPI-4LRE', 95000, 0, 7900, 102900, null,
     now() - interval '3060 minutes', now() - interval '3057 minutes', now() - interval '1857 minutes', null, null, null, null
-  from shoppers s where s.email = 'harsh.demo@example.com'
+  from shoppers s where s.email = 'harsh.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -729,7 +729,7 @@ with o as (
   select 'SM-0029', s.id, s.email, '5000000010', 'Indu Demo', '4 Mock Hill Road', '', 'Thiruvananthapuram', 'Kerala', '695001',
     'delivered', 'card', 'SIM-CARD-4RVD', 126000, 0, 0, 126000, null,
     now() - interval '50520 minutes', now() - interval '50517 minutes', now() - interval '49317 minutes', now() - interval '47757 minutes', now() - interval '44157 minutes', null, null
-  from shoppers s where s.email = 'indu.demo@example.com'
+  from shoppers s where s.email = 'indu.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -750,7 +750,7 @@ with o as (
   select 'SM-0030', s.id, s.email, '5000000010', 'Indu Demo', '30 Example Backwaters', '', 'Kochi', 'Kerala', '682001',
     'delivered', 'upi', 'SIM-UPI-4XZC', 113000, 11300, 0, 101700, 'WELCOME10',
     now() - interval '21960 minutes', now() - interval '21957 minutes', now() - interval '20757 minutes', now() - interval '19197 minutes', now() - interval '15597 minutes', null, null
-  from shoppers s where s.email = 'indu.demo@example.com'
+  from shoppers s where s.email = 'indu.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -771,7 +771,7 @@ with o as (
   select 'SM-0031', s.id, s.email, '5000000010', 'Indu Demo', '30 Example Backwaters', '', 'Kochi', 'Kerala', '682001',
     'placed', 'cod', 'SIM-COD-543B', 53000, 0, 7900, 60900, null,
     now() - interval '1560 minutes', now() - interval '1557 minutes', null, null, null, null, null
-  from shoppers s where s.email = 'indu.demo@example.com'
+  from shoppers s where s.email = 'indu.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -792,7 +792,7 @@ with o as (
   select 'SM-0032', s.id, s.email, '5000000011', 'Jai Demo', '75 Fictive Complex', '', 'Patna', 'Bihar', '800001',
     'delivered', 'netbanking', 'SIM-NETBANKING-5A7A', 116000, 0, 0, 116000, null,
     now() - interval '44820 minutes', now() - interval '44817 minutes', now() - interval '43617 minutes', now() - interval '42057 minutes', now() - interval '38457 minutes', null, null
-  from shoppers s where s.email = 'jai.demo@example.com'
+  from shoppers s where s.email = 'jai.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -813,7 +813,7 @@ with o as (
   select 'SM-0033', s.id, s.email, '5000000011', 'Jai Demo', '75 Fictive Complex', '', 'Patna', 'Bihar', '800001',
     'shipped', 'upi', 'SIM-UPI-5GB9', 90000, 0, 7900, 97900, null,
     now() - interval '11760 minutes', now() - interval '11757 minutes', now() - interval '10557 minutes', now() - interval '8997 minutes', null, null, null
-  from shoppers s where s.email = 'jai.demo@example.com'
+  from shoppers s where s.email = 'jai.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -834,7 +834,7 @@ with o as (
   select 'SM-0034', s.id, s.email, '5000000011', 'Jai Demo', '75 Fictive Complex', '', 'Patna', 'Bihar', '800001',
     'payment_failed', 'card', 'SIM-CARD-5MF8', 32000, 0, 7900, 39900, null,
     now() - interval '16260 minutes', null, null, null, null, null, now() - interval '16259 minutes'
-  from shoppers s where s.email = 'jai.demo@example.com'
+  from shoppers s where s.email = 'jai.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -854,7 +854,7 @@ with o as (
   select 'SM-0035', s.id, s.email, '5000000011', 'Jai Demo', '75 Fictive Complex', '', 'Patna', 'Bihar', '800001',
     'cancelled', 'upi', 'SIM-UPI-5SJ7', 252000, 15000, 0, 237000, 'FLAT150',
     now() - interval '27660 minutes', now() - interval '27657 minutes', null, null, null, now() - interval '27357 minutes', null
-  from shoppers s where s.email = 'jai.demo@example.com'
+  from shoppers s where s.email = 'jai.demo@example.com' and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )

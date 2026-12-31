@@ -16,7 +16,7 @@ function orderSql(o: SampleOrder): string {
   select ${q(o.orderNumber)}, s.id, s.email, ${q(a.phone)}, ${q(a.recipient)}, ${q(a.line1)}, ${q(a.line2)}, ${q(a.city)}, ${q(a.state)}, ${q(a.pin)},
     ${q(o.status)}, ${q(o.method)}, ${nullable(o.paymentRef)}, ${o.subtotalPaise}, ${o.discountPaise}, ${o.deliveryPaise}, ${o.totalPaise}, ${nullable(o.discountCode)},
     ${ago(o.createdMin)}, ${ago(o.placedMin)}, ${ago(o.packedMin)}, ${ago(o.shippedMin)}, ${ago(o.deliveredMin)}, ${ago(o.cancelledMin)}, ${ago(o.paymentFailedMin)}
-  from shoppers s where s.email = ${q(o.shopperEmail)}
+  from shoppers s where s.email = ${q(o.shopperEmail)} and s.seed_role is not null
   on conflict (order_number) do nothing
   returning id
 )
@@ -35,7 +35,7 @@ export function renderSampleSql(): string {
   const out: string[] = [
     "-- GENERATED from src/server/seed/sample.ts by scripts/gen-seed-sql.mts. Do not edit by hand.",
     "-- Fictional shoppers, addresses and orders (emails @example.com, no passwords, order numbers SM-xxxx).",
-    "-- Adds rows only: every insert is `on conflict do nothing`, and stock and discount counters are not touched.",
+    "-- Adds rows only: orders attach only to shoppers this file created (seed_role is set), and every insert is `on conflict do nothing`, and stock and discount counters are not touched.",
     "-- A test fails if this file and the TypeScript data drift apart.",
     "",
     "alter table shoppers add column seed_role text check (seed_role in ('sample_shopper', 'fixture'));",
